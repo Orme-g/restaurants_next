@@ -1,9 +1,9 @@
-@use "variables";
+@use "variables" as *;
 .menu {
     &__username {
         line-height: 35px;
         padding-left: 20px;
-        border-bottom: variables.$divider-style;
+        border-bottom: $divider-style;
         color: #605d5d;
     }
     &__icon {

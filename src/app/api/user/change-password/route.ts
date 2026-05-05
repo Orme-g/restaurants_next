@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import { changePasswordSchema } from "@/entities/user/models/user.validators";
 import { changeUserPassword } from "@/entities/user/services/users.service";
 

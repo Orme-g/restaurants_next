@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { TRegisterData } from "@/processes/auth/model/auth.validators";

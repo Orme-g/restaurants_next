@@ -1,5 +1,5 @@
-@use "variables";
-@use "mixins";
+@use "variables" as *;
+@use "mixins" as *;
 
 .additional-review {
     margin-top: 10px;
@@ -22,7 +22,7 @@
     }
 
     &__value {
-        @include mixins.light-text;
+        @include light-text;
         margin-right: 30px;
         margin-bottom: 30px;
         line-height: 1.25;

@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Restaurant {
+  id  String  @id @default(uuid()) @db.Uuid
+  slug  String  @unique
+  name  String
+  shortDescription  String  @map("short_description")
+  description  String
+  address  String
+  averageBill  Int? @map("average_bill")
+  phone String?
+  city  String
+  cuisines  RestaurantCuisine[]
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  @@map("restaurants")
+
+}
+
+model Cuisine {
+  id  String @id @default(uuid()) @db.Uuid
+  name  String  @unique
+  slug  String  @unique
+  restaurants   RestaurantCuisine[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  @@map("cuisines")
+}
+
+model RestaurantCuisine {
+  restaurantId  String  @db.Uuid  @map("restaurant_id")
+  cuisineId   String  @db.Uuid  @map("cuisine_id")
+  restaurant  Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  cuisine   Cuisine @relation(fields: [cuisineId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, cuisineId])
+  @@map("restaurant_cuisines")
+}

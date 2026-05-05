@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { InfiniteData, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/shared/store/auth.store";
 

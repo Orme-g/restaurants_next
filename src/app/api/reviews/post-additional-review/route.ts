@@ -13,7 +13,7 @@ export async function PATCH(request: NextRequest) {
         const body = await request.json();
         const data = additionalReviewDTOSchema.parse(body);
         await postAdditionalReviewToExisting(data, userId!);
-        revalidateTag(`reviews-${data.restId}`);
+        revalidateTag(`reviews-${data.restId}`, "max");
         return NextResponse.json("Success", { status: 200 });
     } catch (error) {
         if (error instanceof ZodError) {

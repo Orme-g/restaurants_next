@@ -1,25 +1,62 @@
-@use "mixins";
-@use "variables";
+@use '@/shared/styles/mixins' as *;
+@use '@/shared/styles/variables' as *;
 
 .header {
-    &__items {
-        display: flex;
-        width: 100%;
-        justify-content: space-between;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 70px;
+	display: flex;
+	align-items: center;
+	box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
+	background-color: $color-default-white;
+	z-index: 99;
 
-        &_left-side {
-            display: flex;
-            align-items: center;
-        }
-        &_right-side {
-            display: flex;
-            align-items: center;
-        }
-    }
+	&__content {
+		display: flex;
+		width: 100%;
+		justify-content: space-between;
+	}
+	&__left-side {
+		display: flex;
+		align-items: center;
+		gap: 30px;
+		margin: 0 20px;
+	}
+	&__hamburger-btn {
+		cursor: pointer;
+		height: 42px;
+		width: 42px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		background-color: transparent;
+		border: none;
+		border-radius: 100%;
+		outline: none;
+		transition: background-color $trans-default;
+		&:hover {
+			background-color: $color-white-smoke;
+		}
+	}
+	&__logo {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		height: 25px;
+		width: auto;
+	}
+	&__right-side {
+		display: flex;
+		align-items: center;
+		gap: 30px;
+		margin: 0 20px;
+	}
 }
 
 .header-spinner {
-    height: 40px;
-    width: 40px;
-    display: inline-block;
+	height: 40px;
+	width: 40px;
+	display: inline-block;
 }

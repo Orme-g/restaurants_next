@@ -1,0 +1,24 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.carousel-button {
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60px;
+    width: 60px;
+    background-color: rgba(149, 148, 148, 0.341);
+    backdrop-filter: blur(10px);
+    outline: none;
+    border: none;
+    border-radius: 100%;
+    transition: opacity $trans-default;
+    &:hover {
+      opacity: 0.8;
+    }
+  &__icon {
+    height: 30px;
+    width: 30px;
+  }
+}

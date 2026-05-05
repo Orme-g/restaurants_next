@@ -119,26 +119,38 @@ const ProfileData = () => {
                 <div className={styles["profile-data__favorites"]}>
                     <div className={styles["profile-data__favorites_header"]}>
                         <div className={styles["profile-data__favorites_title"]}>Избранное</div>
-                        <FontAwesomeIcon icon={faBookmark} />
+                        <FontAwesomeIcon
+                            icon={faBookmark}
+                            style={{ marginLeft: "10px", height: "27px", width: "27px" }}
+                        />
                         {/* <Bookmarks fontSize="large" className="profile-data__favorites_icon" /> */}
                     </div>
                     <div className={styles["profile-data__favorites_subtitle"]}>Рестораны:</div>
                     {favouriteRestaurants?.length > 0 ? (
-                        <div className={styles["profile-data__favorite-restaurants"]}>
+                        <ul className={styles["profile-data__favorite-restaurants-list"]}>
                             {favouriteRestaurants.map((item) => {
                                 return (
-                                    <Link
+                                    <li
                                         key={item.id}
-                                        href={`/restaurant/${item.id}`}
                                         className={
-                                            styles["profile-data__favorite-restaurants_item"]
+                                            styles["profile-data__favorite-restaurants-item"]
                                         }
                                     >
-                                        {item.name}
-                                    </Link>
+                                        <Link href={`/restaurant/${item.id}`}>
+                                            <FontAwesomeIcon
+                                                icon={faBookmark}
+                                                style={{
+                                                    height: "18px",
+                                                    width: "18px",
+                                                    marginRight: "5px",
+                                                }}
+                                            />
+                                            {item.name}
+                                        </Link>
+                                    </li>
                                 );
                             })}
-                        </div>
+                        </ul>
                     ) : (
                         <div className={styles["profile-data__favorite-restaurants_empty"]}>
                             Список пуст. Добавить в избранное вы можете на странице ресторана.

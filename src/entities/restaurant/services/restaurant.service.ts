@@ -1,7 +1,7 @@
 import * as restaurantRepo from "../repositories/restaurant.repo";
 
-import type { IRestaurantSearchCriteria } from "../models/restaurant.validators";
-import type { TRestaurantSortCriteria } from "../models/restaurant.types";
+import type { IRestaurantSearchCriteria } from "../../../modules/restaurants/models/restaurant.validators";
+import type { TRestaurantSortCriteria } from "../../../modules/restaurants/models/restaurant.types";
 import type { ClientSession } from "mongoose";
 
 export async function getNewlyAddedRestaurants(limit?: number) {

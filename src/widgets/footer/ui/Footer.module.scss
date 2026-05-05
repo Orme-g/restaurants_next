@@ -1,4 +1,4 @@
-@use "mixins";
+@use "mixins" as *;
 
 .footer {
     min-height: 250px;
@@ -23,7 +23,7 @@
         margin-top: 20px;
     }
     &__reg {
-        @include mixins.light-text;
+        @include light-text;
         margin-top: 20px;
         padding-bottom: 20px;
         flex-grow: 1;

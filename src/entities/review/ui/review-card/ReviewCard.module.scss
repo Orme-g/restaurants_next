@@ -1,4 +1,4 @@
-@use "mixins";
+@use "mixins" as *;
 
 .review-item {
     position: relative;
@@ -41,7 +41,7 @@
         }
 
         &_userstatus {
-            @include mixins.light-text;
+            @include light-text;
             font-size: 0.9rem;
             font-style: italic;
         }
@@ -75,7 +75,7 @@
         }
 
         &_content {
-            @include mixins.light-text;
+            @include light-text;
             margin-right: 30px;
             margin-bottom: 30px;
             line-height: 1.25;

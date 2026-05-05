@@ -1,5 +1,5 @@
-@use "variables";
-@use "mixins";
+@use "variables" as *;
+@use "mixins" as *;
 
 .info-page {
     width: 80%;
@@ -11,7 +11,7 @@
         font-weight: 300;
         font-size: 2.5rem;
         line-height: 60px;
-        border-bottom: variables.$green-divider;
+        border-bottom: $green-divider;
     }
 
     &__paragraph {

@@ -26,7 +26,7 @@ const LoginForm = () => {
     }
     return (
         <form className={styles["login-form"]} onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} width={"100%"}>
+            <Stack spacing={2} sx={{ width: "100%" }}>
                 <TextField
                     label="Логин"
                     size="medium"

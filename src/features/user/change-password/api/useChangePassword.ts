@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useMutation } from "@tanstack/react-query";
 import { useInteractive } from "@/shared/store/interactive.store";
 

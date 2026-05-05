@@ -1,0 +1,62 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+.restaurant-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: fit-content;
+    height: 100%;
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 4px 4px 8px 0px rgba(34, 60, 80, 0.2);
+    transition: transform $trans-default;
+    &:hover {
+        transform: scale(1.015);
+    }
+    &__image {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 250px;
+        flex-shrink: 0;
+        width: 100%;
+        overflow: hidden;
+        img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__title {
+        font-size: 1.3rem;
+        font-weight: 400;
+    }
+    &__content {
+        padding: 20px 20px 40px 20px;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 10px;
+        font-weight: 300;
+        @include vp-940 {
+            padding: 15px 15px 25px 15px;
+        }
+    }
+    &__description {
+        order: 1;
+    }
+    &__cousines {
+        order: 2;
+        font-size: 1rem;
+    }
+    &__bill {
+        order: 3;
+        font-weight: 500;
+    }
+    &__rating {
+        order: 4;
+        margin-top: auto;
+    }
+}

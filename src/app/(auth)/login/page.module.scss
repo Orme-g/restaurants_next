@@ -1,4 +1,4 @@
-@use "variables";
+@use "variables" as *;
 
 .login-page {
     min-height: 800px;
@@ -17,7 +17,7 @@
     &__title {
         text-align: center;
         font-size: 1.5rem;
-        color: variables.$primary-text;
+        color: $primary-text;
         width: 90%;
         margin-bottom: 15px;
     }

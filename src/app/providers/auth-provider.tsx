@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useAuthStore } from "@/shared/store/auth.store";
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import type { IUserStoreData } from "@/entities/user/models/user.types";
 
 interface IAuthProviderProps {
@@ -11,7 +11,7 @@ interface IAuthProviderProps {
 const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     const { loginUser, logoutUser } = useAuthStore();
     useEffect(() => {
-        baseFetch<IUserStoreData>("http://localhost:3000/api/auth/me")
+        baseFetch<IUserStoreData>("/api/auth/me")
             .then((data) => {
                 loginUser(data);
             })

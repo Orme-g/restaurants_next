@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { InfiniteData, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useInteractive } from "@/shared/store/interactive.store";
 import type { TNewCommentDTO } from "@/entities/comment/models/comment.validators";
@@ -12,7 +12,7 @@ export function usePostComment() {
             baseFetch("/api/comments/post-comment", { method: "POST", body: JSON.stringify(body) }),
         onSuccess: (comment, variables) => {
             queryClient.setQueryData<InfiniteData<TCommentDTO[], unknown>>(
-                ["topic-comments", variables.topic],
+                ["topic-comments", topic],
                 (prevData) => {
                     if (!prevData) {
                         return {

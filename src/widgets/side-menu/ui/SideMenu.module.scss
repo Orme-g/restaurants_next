@@ -1,7 +1,7 @@
-@use "variables";
+@use "variables" as *;
 
 .side-menu {
     a {
-        color: variables.$primary-text;
+        color: $primary-text;
     }
 }

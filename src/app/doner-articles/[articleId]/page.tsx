@@ -3,7 +3,7 @@ import { Rating } from "@mui/material";
 import { getArticleById } from "@/entities/article/services/article.service";
 import CarouselImages from "@/shared/ui/carousel/CarouselImages";
 import CommentsBlock from "@/widgets/comments-block/ui/CommentsBlock";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import transformDate from "@/shared/lib/transfromDate";
 import styles from "./page.module.scss";
 

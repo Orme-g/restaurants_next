@@ -1,0 +1,39 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.carousel-cards {
+  position: relative;
+  &__swiper {
+    padding: 15px 20px;
+  }
+  &__btn-prev, &__btn-next {
+    z-index: 3;
+    position: absolute;
+    top: 50%;
+  }
+  &__btn-prev {
+    transform: translateY(-50%) rotate(180deg);
+    left: -10px;
+  }
+  &__btn-next {
+    right: -10px;
+    transform: translateY(-50%);
+  }
+  &__slide {
+    height: unset;
+    width: calc(100% / 5);
+    margin-right: 30px;
+    @include vp-1280 {
+      width: calc(100% / 4);
+    }
+    @include vp-940 {
+      width: calc(100% / 2.5);
+    }
+    @include vp-576 {
+      width: calc(100% / 2);
+    }
+    @include vp-575 {
+      width: calc(100% / 1.2);
+    }
+  }
+}

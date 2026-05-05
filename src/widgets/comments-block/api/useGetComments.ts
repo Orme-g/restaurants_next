@@ -1,5 +1,5 @@
 "use client";
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { TCommentWithReply } from "@/entities/comment/models/comment.types";
 

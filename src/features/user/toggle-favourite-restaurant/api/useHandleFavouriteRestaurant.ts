@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useInteractive } from "@/shared/store/interactive.store";
 import type { THandleFavouriteData } from "@/entities/user/models/user.validators";
@@ -33,12 +33,12 @@ export function useHandleFavouriteRestaurant() {
         },
         onError: (error, variables, context) => {
             if (context?.prevValue !== undefined) {
-                queryClient.setQueryData(["check-favourite", variables.restId], context.prevValue);
+                queryClient.setQueryData(["check-favourite", restId], context.prevValue);
             }
             callSnackbar({ text: "Ошибка добавления ресторана в избранное", type: "error" });
         },
         // onSuccess: (_, variables) => {
-        //     queryClient.invalidateQueries({ queryKey: ["check-favourite", variables.restId] });
+        //     queryClient.invalidateQueries({ queryKey: ["check-favourite", restId] });
         // },
     });
 }

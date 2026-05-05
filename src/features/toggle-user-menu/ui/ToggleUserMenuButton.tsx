@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Button from "@mui/material/Button";
+import Button from "@/shared/ui/buttons/button/Button";
 import { IconButton } from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleUser } from "@fortawesome/free-solid-svg-icons";
@@ -26,7 +26,7 @@ const ToggleUserMenuButton: React.FC<IToggleUserMenuButtonProps> = ({ handleProf
         </IconButton>
     );
     const ifUnauth = (
-        <Button color="inherit">
+        <Button variant="primary">
             <Link href={`/login?redirect=${pathname}`}>Войти</Link>
         </Button>
     );

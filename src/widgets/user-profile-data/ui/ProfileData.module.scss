@@ -1,4 +1,4 @@
-@use "variables";
+@use "variables" as *;
 
 .profile-data {
     &__header {
@@ -64,7 +64,7 @@
     &__favorites {
         width: 50%;
         padding-left: 100px;
-        color: variables.$primary-text;
+        color: $primary-text;
         &_header {
             display: flex;
             justify-content: center;
@@ -87,32 +87,23 @@
             margin-bottom: 20px;
         }
     }
-    &__favorite-restaurants {
+    &__favorite-restaurants-list {
         max-height: 400px;
         overflow: scroll;
         border: 1px solid rgb(129, 129, 129);
         border-radius: 10px;
         padding: 15px 20px;
-
-        &_item {
-            width: fit-content;
-            font-weight: 300;
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        &_icon {
-            transform: translateY(2px);
-        }
-        &_name {
-            margin-left: 5px;
-            font-size: 20px;
-            padding-right: 20px;
-        }
         &_empty {
             font-size: 20px;
             font-weight: 300;
         }
+    }
+    &__favorite-restaurants-item {
+        width: fit-content;
+        font-weight: 300;
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
     }
 }
 

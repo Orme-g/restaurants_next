@@ -1,56 +1,53 @@
-"use client";
-import { useState } from "react";
-import styles from "./Header.module.scss";
+'use client';
+import { useState } from 'react';
+import styles from './Header.module.scss';
 
-import { AppBar, Toolbar, Typography, Button } from "@mui/material";
-import Link from "next/link";
-import ToggleSideMenuButton from "@/features/toggle-side-menu/ui/ToggleSideMenuButton";
-import ToggleUserMenuButton from "@/features/toggle-user-menu/ui/ToggleUserMenuButton";
-import UserMenu from "@/features/user-menu/ui/UserMenu";
-import { useAuthStore } from "@/shared/store/auth.store";
+// import { Button } from '@mui/material';
+import Button from '@/shared/ui/buttons/button/Button';
+// import ToggleSideMenuButton from '@/features/toggle-side-menu/ui/ToggleSideMenuButton';
+import ToggleUserMenuButton from '@/features/toggle-user-menu/ui/ToggleUserMenuButton';
+import LogoWeats from '@/shared/icons/LogoWeats';
+import UserMenu from '@/features/user-menu/ui/UserMenu';
+import { useAuthStore } from '@/shared/store/auth.store';
+import { useInteractive } from '@/shared/store/interactive.store';
+
+import IconHamburger from '@/shared/icons/IconHamburger';
 
 const Header = () => {
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const userData = useAuthStore((state) => state.userData);
-    const handleProfile = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
-    return (
-        <AppBar color="inherit" sx={{ backgroundColor: "rgb(244, 244, 244)", color: "#494949" }}>
-            <Toolbar>
-                <div className={styles["header__items"]}>
-                    <div className={styles["header__items_left-side"]}>
-                        <ToggleSideMenuButton />
-                        <Link href={"/"}>
-                            <Typography
-                                marginLeft="20px"
-                                variant="h5"
-                                sx={{ fontWeight: 500, letterSpacing: 1.25 }}
-                            >
-                                Weats
-                            </Typography>
-                        </Link>
-                    </div>
-                    <div className={styles["header__items_right-side"]}>
-                        <ToggleUserMenuButton handleProfile={handleProfile} />
-                        {userData && (
-                            <UserMenu
-                                anchorEl={anchorEl}
-                                handleClose={handleClose}
-                                userData={userData}
-                            />
-                        )}
-                        <Button color="inherit" sx={{ ml: "25px" }}>
-                            Помощь
-                        </Button>
-                    </div>
-                </div>
-            </Toolbar>
-        </AppBar>
-    );
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const userData = useAuthStore((state) => state.userData);
+	const handleProfile = (event: React.MouseEvent<HTMLElement>) => {
+		setAnchorEl(event.currentTarget);
+	};
+	const handleClose = () => {
+		setAnchorEl(null);
+	};
+	const { toggleSideMenu } = useInteractive();
+	return (
+		<div className={styles['header']}>
+			<div className={styles['header__content']}>
+				<div className={styles['header__left-side']}>
+					<button className={styles['header__hamburger-btn']} onClick={() => toggleSideMenu()}>
+						<span style={{ height: '34px', width: '34px' }}>
+							<IconHamburger />
+						</span>
+					</button>
+					<a className={styles['header__logo']} href="#">
+						<LogoWeats/>
+					</a>
+				</div>
+				<div className={styles['header__right-side']}>
+					<ToggleUserMenuButton handleProfile={handleProfile} />
+					{userData && (
+						<UserMenu anchorEl={anchorEl} handleClose={handleClose} userData={userData} />
+					)}
+					<Button variant='primary'>
+						Помощь
+					</Button>
+				</div>
+			</div>
+		</div>
+	);
 };
 
 export default Header;

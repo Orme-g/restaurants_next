@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import { Rating } from "@mui/material";
 import LongCard from "@/shared/ui/long-card/LongCard";
 
@@ -44,9 +43,7 @@ const RestaurantLongCard: React.FC<IRestaurantLongCardProps> = ({
     );
 
     return (
-        <Link href={"/rest"}>
-            <LongCard header={cardHeader} content={cardContent} image={title_image} />
-        </Link>
+        <LongCard href="/rest" header={cardHeader} content={cardContent} image={title_image} />
     );
 };
 export default RestaurantLongCard;

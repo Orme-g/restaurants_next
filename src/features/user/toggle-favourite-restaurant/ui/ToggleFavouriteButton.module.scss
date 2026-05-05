@@ -1,4 +1,4 @@
-@use "variables";
+@use "variables" as *;
 .favourite {
     &__button {
         height: fit-content;
@@ -7,7 +7,7 @@
     &__icon {
         height: 32px;
         width: 32px;
-        color: variables.$green-color;
+        color: $green-color;
     }
     &__spinner {
         height: 50px;

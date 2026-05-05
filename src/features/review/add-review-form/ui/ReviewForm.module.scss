@@ -1,9 +1,9 @@
-@use "variables";
+@use "variables" as *;
 .add-review {
     &__notice {
         font-size: 1.4rem;
         font-weight: 300;
-        color: variables.$primary-text;
+        color: $primary-text;
         margin-top: 20px;
         margin-bottom: 20px;
     }

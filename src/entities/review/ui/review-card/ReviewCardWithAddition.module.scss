@@ -1,4 +1,4 @@
-@use "variables";
+@use "variables" as *;
 .toggle-display-extra-review {
     width: 100%;
     display: flex;
@@ -7,7 +7,7 @@
     margin-top: 10px;
     &:before {
         content: " ";
-        background: variables.$green-color;
+        background: $green-color;
         height: 2px;
         width: 100%;
         position: absolute;
@@ -23,7 +23,7 @@
         background-color: #ffffff;
         padding-left: 5px;
         padding-right: 5px;
-        color: variables.$primary-text;
+        color: $primary-text;
     }
 }
 

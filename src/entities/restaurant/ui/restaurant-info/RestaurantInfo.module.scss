@@ -1,4 +1,4 @@
-@use "variables";
+@use "variables" as *;
 .restaurant-info {
     position: relative;
     height: 100%;
@@ -6,7 +6,7 @@
     background-color: #f4f4f4;
     display: flex;
     flex-direction: column;
-    color: variables.$primary-text;
+    color: $primary-text;
     border-radius: 15px;
     &__favourite-button {
         position: absolute;

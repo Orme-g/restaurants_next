@@ -53,7 +53,7 @@ const RegisterForm = () => {
     }
     return (
         <form className={styles["register-form"]} onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={3} width={"80%"} mb={2} sx={{ margin: "0 auto", marginTop: "30px" }}>
+            <Stack spacing={3} sx={{ width: "80%", margin: "30px auto 16px" }}>
                 <TextField
                     label="Никнейм на WEATS *"
                     {...register("username", {

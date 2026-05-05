@@ -1,4 +1,4 @@
-@use "variables";
+@use "variables" as *;
 .register-page {
     min-height: 800px;
     background-color: #ececec;
@@ -14,7 +14,7 @@
     &__title {
         text-align: center;
         font-size: 1.5rem;
-        color: variables.$primary-text;
+        color: $primary-text;
         width: 90%;
         margin: 0 auto 40px auto;
     }

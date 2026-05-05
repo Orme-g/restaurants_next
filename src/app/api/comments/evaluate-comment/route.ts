@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import { evaluateComment } from "@/entities/comment/services/comment.service";
 import { evaluateCommentSchema } from "@/entities/comment/models/comment.validators";
 

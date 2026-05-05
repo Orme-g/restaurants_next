@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { useInteractive } from "@/shared/store/interactive.store";
@@ -12,7 +12,7 @@ export function usePostReview() {
         mutationFn: (data) =>
             baseFetch("/api/reviews/post-review", { method: "POST", body: JSON.stringify(data) }),
         onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({ queryKey: ["check-reviewed", variables.restId] });
+            queryClient.invalidateQueries({ queryKey: ["check-reviewed", restId] });
             callSnackbar({
                 text: "Ваш отзыв успешно отправлен. Он будет добавлен после проверки",
                 type: "success",

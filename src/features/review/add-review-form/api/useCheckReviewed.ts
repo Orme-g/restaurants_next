@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useQuery } from "@tanstack/react-query";
 
 export function useCheckReviewed(restId: string, options?: { enabled: boolean }) {

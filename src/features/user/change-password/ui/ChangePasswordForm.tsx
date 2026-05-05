@@ -30,7 +30,7 @@ const ChangePasswordForm = () => {
     }
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} width={250} mb={2}>
+            <Stack spacing={2} sx={{ width: 250, marginBottom: 2 }}>
                 <TextField
                     label="Старый пароль"
                     size="small"

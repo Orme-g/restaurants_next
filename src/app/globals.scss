@@ -1,60 +1,60 @@
 /* @import "tailwindcss";
   */
-@use "variables";
+// @use 'variables';
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
 }
 
 body {
-    font-family: var(--font-roboto), sans-serif;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    font-size: calc(12px + 0.390625vw);
+	font-family: var(--font-roboto), sans-serif;
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	font-size: calc(12px + 0.390625vw);
 }
 main {
-    flex: 1;
+	flex: 1;
 }
 ul {
-    list-style: none;
+	list-style: none;
 }
 a {
-    text-decoration: none;
-    color: inherit;
+	text-decoration: none;
+	color: inherit;
 }
 
 // Swiper
 .mySwiper2 {
-    border-radius: 10px;
-    margin-bottom: 5px;
+	border-radius: 10px;
+	margin-bottom: 5px;
 }
 
 .mySwiper {
-    border-radius: 10px;
-    .swiper-slide {
-        opacity: 0.4;
-    }
-    .swiper-slide-thumb-active {
-        opacity: 1;
-    }
+	border-radius: 10px;
+	.swiper-slide {
+		opacity: 0.4;
+	}
+	.swiper-slide-thumb-active {
+		opacity: 1;
+	}
 }
 .swiper-slide {
-    background-color: inherit;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-size: cover;
-    background-position: center;
-    position: relative;
-    aspect-ratio: 16 / 9;
+	background-color: inherit;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-size: cover;
+	background-position: center;
+	position: relative;
+	aspect-ratio: 16 / 9;
 
-    img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
 }

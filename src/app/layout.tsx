@@ -7,6 +7,7 @@ import SideMenu from "@/widgets/side-menu/ui/SideMenu";
 import AppSnackbar from "@/features/snackbar/ui/Snackbar";
 import "normalize.css";
 import "./globals.scss";
+import "@fancyapps/ui/dist/fancybox/fancybox.css";
 const roboto = Roboto({
     subsets: ["cyrillic", "latin"],
     weight: ["300", "400", "600"],

@@ -1,7 +1,7 @@
 import "server-only";
-import Restaurant from "../models/restaurant.schema";
+import Restaurant from "../../../modules/restaurants/models/restaurant.schema";
 
-import type { TRestaurant } from "../models/restaurant.types";
+import type { TRestaurant } from "../../../modules/restaurants/models/restaurant.types";
 import { ClientSession } from "mongoose";
 
 export async function getLastAddedRestaurants(limit = 6): Promise<TRestaurant[]> {

@@ -4,22 +4,19 @@ import path from "path";
 const nextConfig: NextConfig = {
     /* config options here */
     sassOptions: {
-        includePaths: [path.join(__dirname, "src/shared/styles")],
-    },
-    eslint: {
-        ignoreDuringBuilds: true,
+        loadPaths: [path.join(process.cwd(), "src/shared/styles")],
     },
     images: {
-        domains: [
-            "localhost",
-            "weats.ru",
-            "eda.yandex.ru",
-            "media-cdn.tripadvisor.com",
-            "images.vfl.ru",
-            "www.restoclub.ru",
-            "vkus-eda-dostavka.ru",
-            "eda.yandex",
-            "avatars.mds.yandex.net",
+        remotePatterns: [
+            { protocol: "http", hostname: "localhost" },
+            { protocol: "https", hostname: "weats.ru" },
+            { protocol: "https", hostname: "eda.yandex.ru" },
+            { protocol: "https", hostname: "media-cdn.tripadvisor.com" },
+            { protocol: "https", hostname: "images.vfl.ru" },
+            { protocol: "https", hostname: "www.restoclub.ru" },
+            { protocol: "https", hostname: "vkus-eda-dostavka.ru" },
+            { protocol: "https", hostname: "eda.yandex" },
+            { protocol: "https", hostname: "avatars.mds.yandex.net" },
         ],
     },
 };

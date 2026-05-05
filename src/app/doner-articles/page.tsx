@@ -1,8 +1,8 @@
-import ArticleLongCard from "@/entities/article/ui/article-long-card/ArticleLongCard";
 import { getAllDonerArticles } from "@/entities/article/services/article.service";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import transformDate from "@/shared/lib/transfromDate";
 import styles from "./page.module.scss";
+import LongCard from "@/shared/ui/long-card/LongCard";
 const DonerArticles = async () => {
     await connectMongoose();
     const articles = await getAllDonerArticles();
@@ -20,18 +20,18 @@ const DonerArticles = async () => {
                     Но свои поиски мы продолжим, а их результаты читайте ниже.
                 </div>
                 <div className={styles["doner-articles-page__cards"]}>
-                    {articles.map((item, index) => {
+                    {articles.map((item) => {
                         const { _id, title_image, name, createdAt, rating, short_description } =
                             item;
                         return (
-                            <ArticleLongCard
-                                articleId={_id}
-                                name={name}
-                                createdAt={transformDate(createdAt)}
+                            <LongCard 
+                                key={_id}
+                                id={_id}
+                                image={title_image}
+                                title={name}
+                                date={transformDate(createdAt)}
                                 rating={rating}
-                                description={short_description}
-                                title_image={title_image}
-                                key={index}
+                                text={short_description}
                             />
                         );
                     })}

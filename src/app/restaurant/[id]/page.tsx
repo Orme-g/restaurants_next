@@ -7,7 +7,7 @@ import RestaurantDescription from "@/entities/restaurant/ui/restaurant-descripti
 import ReviewsBlock from "@/widgets/reviews-block/ReviewsBlock";
 import YandexMap from "@/shared/ui/yandex-map/YandexMap";
 import transformCoordinates from "@/shared/lib/transformCoordinates";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import styles from "./page.module.scss";
 
 import type { TReview } from "@/entities/review/models/review.types";
@@ -16,6 +16,7 @@ const Restaurant = async ({ params }: { params: Promise<{ id: string }> }) => {
     await connectMongoose();
     const { id } = await params;
     const restaurant = await getRestaurantProfile(id);
+    console.log(restaurant);
     const reviews: TReview[] = await fetch(`http://localhost:3000/api/reviews/${id}`, {
         next: { revalidate: 600 },
     }).then((response) => response.json());
@@ -33,7 +34,6 @@ const Restaurant = async ({ params }: { params: Promise<{ id: string }> }) => {
         description,
         coordinates,
     } = restaurant;
-
     return (
         <div className={styles["restaurant-page"]}>
             <div className={styles["restaurant-page__title"]}>{name}</div>

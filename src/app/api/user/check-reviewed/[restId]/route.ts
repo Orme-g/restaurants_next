@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkIfRestaurantReviewed } from "@/entities/user/services/users.service";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 export const runtime = "nodejs";
 
 export async function GET(

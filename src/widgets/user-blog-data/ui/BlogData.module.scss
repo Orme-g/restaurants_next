@@ -42,7 +42,7 @@
         position: relative;
     }
     &__add-blog-post {
-        @include mixins.addPostButton;
+        @include addPostButton;
         width: 200px;
         margin: 0 auto;
         display: block;

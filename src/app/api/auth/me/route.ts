@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import { getUserAuthData } from "@/processes/auth/services/auth.service";
 
 export const runtime = "nodejs";

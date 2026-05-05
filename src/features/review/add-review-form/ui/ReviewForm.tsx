@@ -88,7 +88,7 @@ const ReviewForm: React.FC<IReviewForm> = ({ restId }) => {
                     <div className={styles["add-review__header_username"]}>{name}</div>
                 </div>
                 <form className={styles["add-review__form"]} onSubmit={handleSubmit(onSubmit)}>
-                    <Stack spacing={3} width={450} mb={2}>
+                    <Stack spacing={3} sx={{ width: 450, marginBottom: 2 }}>
                         <TextField
                             label="Что понравилось"
                             {...register("like", {

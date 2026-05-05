@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useMutation } from "@tanstack/react-query";
 import { useAuthStore } from "@/shared/store/auth.store";
 import { useRouter, useSearchParams } from "next/navigation";

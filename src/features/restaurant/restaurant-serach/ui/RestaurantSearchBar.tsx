@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import TextField from "@mui/material/TextField";
-import type { IRestaurantSearchResult } from "@/entities/restaurant/models/restaurant.types";
+import type { IRestaurantSearchResult } from "@/modules/restaurants/models/restaurant.types";
 import styles from "./RestaurantSearchBar.module.scss";
 
 const RestaurantSearchBar = () => {
@@ -11,18 +11,31 @@ const RestaurantSearchBar = () => {
     const [displayListState, setDisplayListState] = useState("hide");
 
     useEffect(() => {
-        if (value) {
-            console.log("Fetching...");
-            fetch(`/api/restaurants/search-restaurant?input=${value}`)
-                .then((result) => result.json() as Promise<IRestaurantSearchResult[]>)
-                .then((data) => setData(data));
-        } else {
-            setData(null);
+        if (!value) {
+            return;
         }
+
+        const controller = new AbortController();
+        fetch(`/api/restaurants/search-restaurant?input=${encodeURIComponent(value)}`, {
+            signal: controller.signal,
+        })
+            .then((result) => result.json() as Promise<IRestaurantSearchResult[]>)
+            .then((data) => setData(data))
+            .catch((error) => {
+                if (error instanceof DOMException && error.name === "AbortError") {
+                    return;
+                }
+            });
+
+        return () => controller.abort();
     }, [value]);
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-        setValue(e.target.value);
+        const nextValue = e.target.value;
+        setValue(nextValue);
+        if (!nextValue) {
+            setData(null);
+        }
     }
     function handleFocus() {
         setDisplayListState("show");

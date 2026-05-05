@@ -1,4 +1,6 @@
-@use "variables";
+@use "variables" as *;
+@use "mixins" as *;
+
 
 .hero {
     height: 100vh;
@@ -25,6 +27,9 @@
         font-size: 2.8rem;
         font-weight: 300;
         padding-bottom: 15px;
-        border-bottom: variables.$green-divider;
+        border-bottom: $green-divider;
+        @include vp-940 {
+            font-size: 2.4rem;
+        }
     }
 }

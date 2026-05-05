@@ -1,0 +1,19 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.carousel-images {
+  position: relative;
+  &__btn-prev, &__btn-next {
+    z-index: 3;
+    position: absolute;
+    top: 50%;
+  }
+  &__btn-prev {
+    transform: translateY(-50%) rotate(180deg);
+    left: -30px;
+  }
+  &__btn-next {
+    right: -30px;
+    transform: translateY(-50%);
+  }
+}

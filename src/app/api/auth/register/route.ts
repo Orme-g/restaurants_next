@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { registerUser } from "@/processes/auth/services/auth.service";
-import { connectMongoose } from "@/shared/db/mongoose";
+import { connectMongoose } from "@/core/db/mongoose";
 import { registerDataSchema } from "@/processes/auth/model/auth.validators";
 
 import { ZodError } from "zod";

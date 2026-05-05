@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
         const data = newReviewDTO.parse(body);
         await postNewRestaurantReview(data, userId!);
-        revalidateTag(`reviews-${data.restId}`);
+        revalidateTag(`reviews-${data.restId}`, "max");
         return NextResponse.json({ message: "Added" }, { status: 201 });
     } catch (error) {
         if (error instanceof ZodError) {

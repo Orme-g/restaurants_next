@@ -1,15 +1,15 @@
-@use "mixins";
-@use "variables";
+@use "mixins" as *;
+@use "variables" as *;
 
 .article-page {
-    background-color: variables.$wrapper-color;
+    background-color: $wrapper-color;
     padding: 100px 0;
 }
 .article {
     &__container {
         margin: 0 auto;
         width: 60%;
-        background-color: variables.$container-color;
+        background-color: $container-color;
         padding: 40px;
         border-radius: 15px;
     }
@@ -25,7 +25,7 @@
         font-size: 1.5rem;
         font-weight: 300;
         padding-bottom: 30px;
-        border-bottom: variables.$divider-style;
+        border-bottom: $divider-style;
     }
     &__image {
         height: 500px;
@@ -39,7 +39,7 @@
         }
     }
     &__content {
-        @include mixins.light-text;
+        @include light-text;
         margin-top: 50px;
         margin-bottom: 100px;
         display: flex;
@@ -51,7 +51,7 @@
             margin-right: 20px;
         }
         blockquote {
-            @include mixins.blockquote;
+            @include blockquote;
             margin-left: 30px;
             margin-right: 30px;
         }
@@ -77,14 +77,14 @@
         font-size: 1.3rem;
         margin-bottom: 40px;
         font-style: italic;
-        color: variables.$primary-text;
+        color: $primary-text;
     }
 
     &__author {
         font-size: 1.3rem;
         margin-bottom: 40px;
         font-style: italic;
-        color: variables.$primary-text;
+        color: $primary-text;
         span {
             font-weight: 300;
         }
@@ -93,8 +93,8 @@
         font-size: 1.3rem;
         font-style: italic;
         padding-bottom: 30px;
-        color: variables.$primary-text;
-        border-bottom: variables.$divider-style;
+        color: $primary-text;
+        border-bottom: $divider-style;
         span {
             font-weight: 300;
         }

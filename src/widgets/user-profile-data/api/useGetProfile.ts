@@ -1,4 +1,4 @@
-import { baseFetch } from "@/shared/api/baseFetch";
+import { baseFetch } from "@/core/api/baseFetch";
 import { useQuery } from "@tanstack/react-query";
 
 import type { IUserProfileDTO } from "@/entities/user/models/user.types";
