@@ -7,3 +7,25 @@ export const restaurantsSearchSchema = z.object({
 });
 
 export type IRestaurantSearchCriteria = z.infer<typeof restaurantsSearchSchema>;
+
+export const optionalNumberSchema = z.preprocess(
+    (value) => {
+        if (value === '' || value === null || value === undefined) {
+            return undefined;
+        }
+        return value;
+    },
+    z.coerce.number().optional()
+);
+
+export const optionalIntegerSchema = z.preprocess(
+    (value) => {
+        if (value === '' || value === null || value === undefined) {
+            return undefined;
+        }
+        return value;
+    },
+    z.coerce.number().int().optional()
+);
+
+export const restaurantIdSchema = z.uuid({error: 'Ошибка валидации идентификатора ресторана'});

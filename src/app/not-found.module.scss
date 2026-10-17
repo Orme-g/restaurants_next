@@ -1,0 +1,11 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.not-found {
+    height: calc(100vh - $header-hight);
+    background-color: #FCFCFA;
+    background-image: url("/images/background/404.webp");
+    background-repeat: no-repeat;
+    background-size: 80% auto;
+    background-position: center center;
+}

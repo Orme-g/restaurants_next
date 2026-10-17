@@ -1,4 +1,4 @@
-import LoginForm from "@/features/auth/auth-login-form/ui/LoginForm";
+import { LoginForm } from "@/modules/auth/components/login-form/LoginForm";
 import styles from "./page.module.scss";
 
 const LoginPage = () => {

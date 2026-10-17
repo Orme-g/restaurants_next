@@ -1,0 +1,181 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.single-image-uploader {
+    width: 100%;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+    }
+
+    &__label {
+        @include inputLabel;
+    }
+
+    &__button {
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        color: $color-default-white;
+        background-color: $green-color;
+        font-size: 15px;
+        transition: opacity $trans-default, transform $trans-default;
+
+        &:hover,
+        &:focus-visible {
+            opacity: 0.82;
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+    }
+
+    &__input {
+        display: none;
+    }
+
+    &__preview-card {
+        position: relative;
+        width: min(100%, 520px);
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        background-color: $color-white-smoke;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+        transition: border-color $trans-default, box-shadow $trans-default;
+
+        &--error {
+            border-width: 5px;
+            border-color: #d93025;
+        }
+    }
+
+    &__preview {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__remove {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        cursor: pointer;
+        border: none;
+        border-radius: 50%;
+        color: $color-default-white;
+        background-color: rgba(0, 0, 0, 0.68);
+        transition: background-color $trans-default, transform $trans-default;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: $color-default-white;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: rgba(0, 0, 0, 0.85);
+        }
+
+        &:active {
+            transform: scale(0.92);
+        }
+    }
+
+    &__meta {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 28px 14px 12px;
+        color: $color-default-white;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+        font-size: 13px;
+    }
+
+    &__name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__size {
+        flex: 0 0 auto;
+        opacity: 0.82;
+
+        &--error {
+            color: #ff6b5f;
+            font-weight: 600;
+            opacity: 1;
+        }
+    }
+
+    &__empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 10px;
+        width: min(100%, 520px);
+        min-height: 260px;
+        cursor: pointer;
+        border: 1px dashed $color-silver;
+        border-radius: 8px;
+        padding: 24px;
+        color: $primary-text;
+        background-color: $color-white-smoke;
+        font-size: 15px;
+        transition: border-color $trans-default, color $trans-default, background-color $trans-default;
+
+        &:hover,
+        &:focus-visible {
+            border-color: $green-color;
+            color: $color-default-black;
+        }
+        &--error {
+            background-color: #fff2f2;
+            border-color: #ff6b5f;
+        }
+    }
+
+    &__error {
+        margin-top: 14px;
+        @include inputError;
+    }
+}
+
+@media (max-width: 560px) {
+    .single-image-uploader {
+        &__header {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        &__button {
+            width: 100%;
+        }
+
+        &__empty {
+            min-height: 190px;
+        }
+    }
+}

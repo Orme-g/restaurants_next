@@ -4,7 +4,7 @@ export const newReviewDTO = z.object({
     like: z.string(),
     dislike: z.string(),
     rating: z.number(),
-    restId: z.string(),
+    restaurantId: z.string(),
 });
 export type TNewReviewDTO = z.infer<typeof newReviewDTO>;
 

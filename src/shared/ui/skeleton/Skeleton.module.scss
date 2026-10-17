@@ -1,0 +1,35 @@
+.skeleton {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background-color: #eeeeee;
+    &::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        transform: translateX(-100%);
+        animation: shimmer 1.5s infinite;
+    }
+    &--text {
+        border-radius: 4px;
+    }
+    &--circle {
+        border-radius: 100%;
+    }
+    &--rect {
+        border-radius: 6px;
+    }
+}
+
+@keyframes shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+        animation: none;
+    }
+}

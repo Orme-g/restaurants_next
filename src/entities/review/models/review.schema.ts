@@ -22,6 +22,5 @@ const reviewSchema = new Schema(
     { timestamps: true }
 );
 export type TReviewSchema = InferSchemaType<typeof reviewSchema>;
-const Review = models.Review || model("Review", reviewSchema);
+export const Review = models.Review || model("Review", reviewSchema);
 
-export default Review;

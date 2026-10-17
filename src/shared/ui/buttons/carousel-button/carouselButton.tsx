@@ -1,6 +1,6 @@
 import React, { ButtonHTMLAttributes } from "react";
 import clsx from "clsx";
-import IconArrowRight from "@/shared/icons/IconArrowRight";
+import { IconArrowRight } from "@/shared/icons/IconArrowRight";
 
 import styles from './carouselButton.module.scss';
 

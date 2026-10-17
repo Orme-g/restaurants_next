@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { useAuthStore } from "@/shared/store/auth.store";
 import { baseFetch } from "@/core/api/baseFetch";
-import type { IUserStoreData } from "@/entities/user/models/user.types";
+import type { IAuthUserDTO } from "@/modules/auth/models/auth.dto";
 
 interface IAuthProviderProps {
     children: React.ReactNode;
@@ -11,9 +11,13 @@ interface IAuthProviderProps {
 const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     const { loginUser, logoutUser } = useAuthStore();
     useEffect(() => {
-        baseFetch<IUserStoreData>("/api/auth/me")
+        baseFetch<IAuthUserDTO | null>("/api/auth/me")
             .then((data) => {
-                loginUser(data);
+                if (data) {
+                    loginUser(data);
+                } else {
+                    logoutUser();
+                }
             })
             .catch(() => logoutUser());
         // eslint-disable-next-line

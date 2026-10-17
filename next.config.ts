@@ -3,6 +3,9 @@ import path from "path";
 
 const nextConfig: NextConfig = {
     /* config options here */
+    experimental: {
+        turbopackFileSystemCacheForDev: false,
+    },
     sassOptions: {
         loadPaths: [path.join(process.cwd(), "src/shared/styles")],
     },

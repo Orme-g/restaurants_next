@@ -1,6 +1,6 @@
 import "server-only";
 
-import Review from "../models/review.schema";
+import { Review } from "../models/review.schema";
 import type { TReview, TReviewWithUserdata } from "../models/review.types";
 import type { TNewReview } from "../models/review.validators";
 import type { ClientSession } from "mongoose";

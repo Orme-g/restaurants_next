@@ -1,6 +1,6 @@
 import { getAllDonerArticles } from "@/entities/article/services/article.service";
 import { connectMongoose } from "@/core/db/mongoose";
-import transformDate from "@/shared/lib/transfromDate";
+import { transformDate } from "@/shared/lib/transformDate";
 import styles from "./page.module.scss";
 import LongCard from "@/shared/ui/long-card/LongCard";
 const DonerArticles = async () => {

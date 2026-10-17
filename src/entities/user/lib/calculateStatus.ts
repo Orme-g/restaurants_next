@@ -1,4 +1,4 @@
-function calculateStatus(rating: number): string {
+export function calculateStatus(rating: number): string {
     if (rating < 30) {
         return "Первые шаги";
     } else if (rating >= 30 && rating <= 100) {
@@ -9,4 +9,3 @@ function calculateStatus(rating: number): string {
         return "Вычисляем...";
     }
 }
-export default calculateStatus;

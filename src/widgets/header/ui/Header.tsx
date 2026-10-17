@@ -1,27 +1,18 @@
 'use client';
-import { useState } from 'react';
-import styles from './Header.module.scss';
+import Link from 'next/link';
 
-// import { Button } from '@mui/material';
-import Button from '@/shared/ui/buttons/button/Button';
-// import ToggleSideMenuButton from '@/features/toggle-side-menu/ui/ToggleSideMenuButton';
-import ToggleUserMenuButton from '@/features/toggle-user-menu/ui/ToggleUserMenuButton';
-import LogoWeats from '@/shared/icons/LogoWeats';
-import UserMenu from '@/features/user-menu/ui/UserMenu';
-import { useAuthStore } from '@/shared/store/auth.store';
+// Hooks
 import { useInteractive } from '@/shared/store/interactive.store';
 
-import IconHamburger from '@/shared/icons/IconHamburger';
+// UI
+import { Button } from '@/shared/ui/buttons/button/Button';
+import LogoWeats from '@/shared/icons/LogoWeats';
+import UserMenu from '@/modules/users/components/user-menu/UserMenu';
+import { IconHamburger } from '@/shared/icons/IconHamburger';
 
-const Header = () => {
-	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-	const userData = useAuthStore((state) => state.userData);
-	const handleProfile = (event: React.MouseEvent<HTMLElement>) => {
-		setAnchorEl(event.currentTarget);
-	};
-	const handleClose = () => {
-		setAnchorEl(null);
-	};
+import styles from './Header.module.scss';
+
+export const Header = () => {
 	const { toggleSideMenu } = useInteractive();
 	return (
 		<div className={styles['header']}>
@@ -32,15 +23,12 @@ const Header = () => {
 							<IconHamburger />
 						</span>
 					</button>
-					<a className={styles['header__logo']} href="#">
+					<Link className={styles['header__logo']} href="/">
 						<LogoWeats/>
-					</a>
+					</Link>
 				</div>
 				<div className={styles['header__right-side']}>
-					<ToggleUserMenuButton handleProfile={handleProfile} />
-					{userData && (
-						<UserMenu anchorEl={anchorEl} handleClose={handleClose} userData={userData} />
-					)}
+					<UserMenu />
 					<Button variant='primary'>
 						Помощь
 					</Button>
@@ -50,4 +38,3 @@ const Header = () => {
 	);
 };
 
-export default Header;

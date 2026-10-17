@@ -1,0 +1,30 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.custom-textarea {
+    display: flex;
+    flex-direction: column;
+    &.is-error {
+        .custom-textarea__textarea {
+            margin-bottom: 5px;
+            border-color: red;
+        }
+    }
+    &__label {
+        @include inputLabel;
+    }
+    &__textarea {
+        resize: none;
+        background-color: $color-white-smoke;
+        border: 1px solid transparent;
+        outline: none;
+        transition: border-color $trans-default;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 300;
+    }
+    &__error {
+        @include inputError;
+    }
+}

@@ -1,0 +1,50 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.custom-input {
+    display: flex;
+    flex-direction: column;
+    &.is-error {
+        .custom-input__wrapper {
+            margin-bottom: 5px;
+        }
+        .custom-input__wrapper {
+            border-color: red;
+        }
+    }
+    &__label {
+        @include inputLabel;
+    }
+    &__wrapper {
+        display: flex;
+        align-items: center;
+        border: 1px solid $color-white-smoke;
+        border-radius: 8px;
+        // padding: 10px 20px;
+        // height: 50px;
+        transition: border-color $trans-default;
+        background-color: $color-white-smoke;
+    }
+    &__input {
+        width: 100%;
+        outline: none;
+        border: none;
+        padding: 10px 20px;
+        height: 50px;
+        background-color: transparent;
+        font-size: 16px;
+        font-weight: 300;
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        &[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+}
+    }
+    &__error {
+        @include inputError;
+    }
+}

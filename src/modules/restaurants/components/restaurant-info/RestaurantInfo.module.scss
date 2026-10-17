@@ -1,0 +1,83 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.restaurant-info {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    color: $primary-text;
+    border-radius: 15px;
+    padding: 20px 30px;
+    @include vp-940 {
+        padding: 20px;
+    }
+    &__favourite-button {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+    }
+    &__rating {
+        font-size: 1.7rem;
+        @include vp-940 {
+            // margin-bottom: 30px;
+            display: none;
+        }
+        span {
+            color: rgb(138, 191, 82);
+        }
+        &_stars-and-marks {
+            display: flex;
+            align-items: center;
+        }
+
+        &_marks-amount {
+            font-weight: 300;
+            font-size: 1.4rem;
+            margin-left: 5px;
+            transform: translateY(-3px);
+        }
+    }
+    &__list {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: space-evenly;
+        @include vp-940 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: minmax(50px, 1fr);
+            gap: 20px;
+        }
+        @include vp-575 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    &__item-title {
+        font-size: 1.2rem;
+        @include vp-940 {
+            font-size: 1.1rem;
+        }
+    }
+    &__item-value {
+        font-size: 1rem;
+        font-weight: 300;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        @include vp-940 {
+            font-size: 0.9rem;
+        }
+    }
+    &__schedule-days {
+        text-transform: uppercase;
+    }
+}
+

@@ -8,7 +8,7 @@ import { useDeleteComment } from "../../api/useDeleteComment";
 import { useAuthStore } from "@/shared/store/auth.store";
 import { useInteractive } from "@/shared/store/interactive.store";
 import DeleteCommentForm from "./DeleteCommentForm";
-import transformDate from "@/shared/lib/transfromDate";
+import { transformDate } from "@/shared/lib/transformDate";
 import styles from "./CommentCard.module.scss";
 import type { TCommentWithReply } from "../../models/comment.types";
 import type { IReplyData } from "@/widgets/comments-block/ui/CommentsBlock";

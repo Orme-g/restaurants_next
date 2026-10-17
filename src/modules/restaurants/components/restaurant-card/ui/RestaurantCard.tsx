@@ -3,28 +3,29 @@ import Link from "next/link";
 import Rating from "@mui/material/Rating";
 import styles from "./RestaurantCard.module.scss";
 
-import type { IContent } from "../../../models/restaurant.types";
+import type { IRestaurantCardContent } from "@/modules/restaurants/models/restaurant.types";
 
 interface IRestaurantCardProps {
     image: string;
     name: string;
     restId: string;
-    content: IContent;
+    content: IRestaurantCardContent;
+    slug: string;
 }
 
-const RestaurantCard: React.FC<IRestaurantCardProps> = ({ image, name, restId, content }) => {
+const RestaurantCard: React.FC<IRestaurantCardProps> = ({ image, name, content, slug }) => {
     const {rating, description, bill, cousines} = content;
     return (
-        <Link href={`/restaurant/${restId}`} className={styles["restaurant-card"]}>
+        <Link href={`/restaurants/${slug}`} className={styles["restaurant-card"]}>
             <div className={styles["restaurant-card__image"]}>
-                <img src={image} alt="restaurant-image" />
+                <img src={image} alt={slug} />
             </div>
             <div className={styles["restaurant-card__content"]}>
                 {name?.trim() ? <div className={styles["restaurant-card__title"]}>{name}</div> : null}
                 {description?.trim() ? <div className={styles["restaurant-card__description"]}>{description}</div> : null}
                 {cousines?.trim() ? <div className={styles["restaurant-card__cousines"]}>{cousines}</div> : null}
-                {typeof bill === 'number' ? <div className={styles["restaurant-card__bill"]}>{bill}₽</div> : null}
-                {typeof rating === 'number' ? <div className={styles["restaurant-card__rating"]}><Rating value={rating} size="medium"readOnly precision={0.5}/></div> : null}
+                {bill ? <div className={styles["restaurant-card__bill"]}>{bill}₽</div> : null}
+                {rating ? <div className={styles["restaurant-card__rating"]}><Rating value={rating} size="medium"readOnly precision={0.5}/></div> : null}
             </div>
         </Link>
     );

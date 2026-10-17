@@ -1,0 +1,103 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.restaurant-page {
+    width: 90%;
+    margin: 0 auto;
+    margin-top: 100px;
+    @include vp-940 {
+        margin-top: 50px;
+    }
+    &__header {
+        width: 50%;
+        margin-bottom: 50px;
+        padding-bottom: 15px;
+        border-bottom: $green-divider;
+        @include vp-940 {
+            display: flex;
+            align-items: end;
+            gap: 20px;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 30px;
+            padding-bottom: 5px;
+        }
+
+    }
+    &__title {
+        font-size: 2.5rem;
+        font-weight: 350;
+        @include vp-940 {
+            font-size: 2rem;
+        }
+    }
+    &__rating {
+        display: none;
+        @include vp-940 {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    }
+    &__rating-stars {
+        transform: translateY(1px);
+        span {
+            color: $green-color;
+            @include vp-940 {
+                font-size: 1.3rem;
+            }
+        }
+    }
+    &__rating-count {
+        font-weight: 300;
+        font-size: 1.2rem;
+        @include vp-940 {
+            font-size: 1rem;
+        }
+    }
+    &__wrapper {
+        display: grid;
+        grid-template-columns: 60fr 25fr;
+        width: 90%;
+        gap: 30px 50px;
+        // overflow: hidden;
+        @include vp-1280 {
+            gap: 30px;
+            grid-template-columns: 65fr 35fr;
+            width: 100%;
+        }
+        @include vp-940 {
+            grid-template-columns: 1fr;
+        }
+    }
+    &__slider {
+        width: 100%;
+        min-width: 0;
+    }
+    &__info {
+        width: 100%;
+    }
+    &__tabs {
+        padding-bottom: 100px;
+    }
+    &__about-tab {
+        margin-top: 30px;
+        width: 70%;
+    }
+    &__menu-tab {
+        margin-top: 40px;
+    }
+    &__reviews-tab {
+        margin-top: 30px;
+        width: 60%;
+        margin-left: 30px;
+    }
+    &__map-tab {
+        margin-top: 30px;
+        height: 500px;
+        width: 70%;
+        border-radius: 10px;
+        box-shadow: 2px 1px 20px -3px rgba(21, 35, 47, 0.3);
+        overflow: hidden;
+    }
+}

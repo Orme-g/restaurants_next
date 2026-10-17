@@ -1,0 +1,11 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.restaurant-description {
+    p {
+        @include light-text;
+    }
+    ol, ul {
+        @include light-text;
+    }
+}

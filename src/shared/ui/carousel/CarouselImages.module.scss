@@ -11,9 +11,15 @@
   &__btn-prev {
     transform: translateY(-50%) rotate(180deg);
     left: -30px;
+    @include vp-575 {
+      left: -15px;
+    }
   }
   &__btn-next {
     right: -30px;
     transform: translateY(-50%);
+    @include vp-575 {
+      right: -15px;
+    }
   }
 }

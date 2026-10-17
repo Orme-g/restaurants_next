@@ -1,0 +1,83 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.snackbar {
+    position: fixed;
+    top: 100px;
+    right: 30px;
+    padding: 20px 30px;
+    background-color: $color-bg-success;
+    min-width: 200px;
+    max-width: 350px;
+    z-index: 99;
+    border-radius: 10px;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(30px);
+    transition: visibility $trans-default, opacity $trans-default, transform $trans-default;
+    @include vp-575 {
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        top: unset;
+        max-width: unset;
+    }
+    &.is-active {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+    }
+    &.success {
+        background-color: $color-bg-success;
+        .snackbar__close {
+            svg {
+                color: $color-success;
+            }
+        }
+    }
+    &.error {
+        background-color: $color-bg-error;
+        .snackbar__close {
+            svg {
+                color: $color-error;
+            }
+        }
+        .snackbar__text {
+            color: $color-error;
+        }
+    }
+    &.info {
+        background-color: #fbf1c1;
+        .snackbar__close {
+            svg {
+                color: #c77e30;
+            }
+        }
+        .snackbar__text {
+            color: #c77e30;
+        }
+    }
+    &__close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+        background-color: transparent;
+        outline: none;
+        border: none;
+        height: 18px;
+        width: 18px;
+        svg {
+            color: $color-success;
+        }
+    }
+    &__text {
+        font-weight: 400;
+        font-size: 0.9rem;
+        line-height: 150%;
+        color: $color-success;
+    }
+}

@@ -7,13 +7,13 @@ import { Button } from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBookmark } from "@fortawesome/free-solid-svg-icons";
 import { useGetProfile } from "../api/useGetProfile";
-import ChangePasswordForm from "@/features/user/change-password/ui/ChangePasswordForm";
-import calculateExperience from "@/entities/user/lib/calculateExperience";
-import transformDate from "@/shared/lib/transfromDate";
+import { ChangePasswordForm } from "@/features/user/change-password/ui/ChangePasswordForm";
+import { calculateExperience } from "@/entities/user/lib/calculateExperience";
+import { transformDate } from "@/shared/lib/transformDate";
 
 import styles from "./ProfileData.module.scss";
 
-const ProfileData = () => {
+export const ProfileData = () => {
     const [displayPassForm, setDisplayPassForm] = useState<boolean>(false);
     const { data: profileData, isPending } = useGetProfile();
     if (isPending || !profileData) {
@@ -161,4 +161,3 @@ const ProfileData = () => {
         </section>
     );
 };
-export default ProfileData;

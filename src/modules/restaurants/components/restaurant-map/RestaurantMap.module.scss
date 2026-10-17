@@ -1,0 +1,9 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.restaurant-map {
+    width: 100%;
+    height: 600px;
+    overflow: hidden;
+    border-radius: 10px;
+}

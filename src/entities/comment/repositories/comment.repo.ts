@@ -1,6 +1,6 @@
 "server only";
 
-import Comment from "../models/comment.schema";
+import { Comment } from "../models/comment.schema";
 import { Types } from "mongoose";
 import type {
     TComment,

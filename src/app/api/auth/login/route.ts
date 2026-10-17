@@ -1,46 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectMongoose } from "@/core/db/mongoose";
-import { loginUser } from "@/processes/auth/services/auth.service";
-import { loginDataSchema } from "@/processes/auth/model/auth.validators";
 
-import { ZodError } from "zod";
+import { loginDataSchema } from "@/modules/auth/models/auth.validators";
+import { loginUser } from "@/modules/auth/services/auth.service";
+import { createApiError } from "@/core/error/createApiError";
+
+import { z } from "zod";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-    await connectMongoose();
     try {
-        const body = await request.json();
-        const data = loginDataSchema.parse(body);
-        const result = await loginUser(data);
-        const { accessToken, refreshToken, name, username, id, role } = result;
-        const userData = { name, username, id, role };
+        const body = await request.json().catch(() => null);
+        const validatedBody = loginDataSchema.safeParse(body);
+        if (!validatedBody.success) {
+            const errors = z.flattenError(validatedBody.error);
+            return createApiError({
+                code: 'VALIDATION_ERROR',
+                statusCode: 400,
+                message: 'Некорректные данные для входа',
+                fieldErrors: errors.fieldErrors,
+            });
+        }
+        const result = await loginUser(validatedBody.data);
+        if (!result) {
+            return createApiError({
+                code: "UNAUTHORIZED",
+                statusCode: 401,
+                message: 'Неверный логин или пароль',
+            })
+        }
+        const { session, userData } = result;
         const response = NextResponse.json(userData, { status: 200 });
-        response.cookies.set("accessToken", accessToken, {
+        response.cookies.set("session", session.token, {
             httpOnly: true,
-            // secure: true,  // Set for prod
-            sameSite: "lax", // 'strict for prod'
-            maxAge: 15 * 60,
-            path: "/",
+            secure: process.env.NODE_ENV === "production",
+            sameSite: 'lax',
+            path: '/',
+            expires: session.cookieExpiresAt,
         });
-        response.cookies.set("refreshToken", refreshToken, {
-            httpOnly: true,
-            // secure: true, // Set for prod
-            sameSite: "lax", // 'strict for prod'
-            maxAge: 30 * 24 * 60 * 60,
-            path: "/",
-        });
+
         return response;
+
     } catch (error) {
-        if (error instanceof ZodError) {
-            return NextResponse.json(
-                { message: "Данные не прошли валидацию на сервере" },
-                { status: 400 }
-            );
-        }
-        if (error instanceof Error) {
-            return NextResponse.json({ message: error.message }, { status: 401 });
-        }
-        return NextResponse.json({ message: "Неизвестная ошибка авторизации" }, { status: 401 });
+        console.error("Login error:", error);
+        return createApiError({
+            code: 'INTERNAL_ERROR',
+            statusCode: 500,
+            message: "Неизвестная ошибка авторизации",
+        })
     }
 }

@@ -1,0 +1,43 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+.editor {
+    &.is-error {
+        .editor__body {
+            margin-bottom: 8px;
+            border-color: red;
+        }
+    }
+    &__label {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 5px;
+        font-weight: 300;
+    }
+    &__body {
+        width: 100%;
+        min-height: 320px;
+        border: 1px solid $color-silver;
+        border-radius: 10px;
+        padding: 30px 80px;
+        transition: border-color $trans-default;
+    }
+    &__body :global(.ce-block__content),
+    &__body :global(.ce-toolbar__content) {
+        max-width: none;
+        margin-left: 0;
+        margin-right: 0;
+    }
+    &__body :global(.codex-editor__redactor) {
+        padding-bottom: 0 !important;
+    }
+    &__errors {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    &__error {
+        font-size: 14px;
+        color: red;
+    }
+}

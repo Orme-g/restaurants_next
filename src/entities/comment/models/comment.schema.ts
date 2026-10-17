@@ -22,6 +22,5 @@ const commentSchema = new Schema(
 
 export type TCommentSchema = InferSchemaType<typeof commentSchema>;
 
-const Comment = models.Comment || model("Comment", commentSchema);
+export const Comment = models.Comment || model("Comment", commentSchema);
 
-export default Comment;

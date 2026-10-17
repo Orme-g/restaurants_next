@@ -1,28 +1,38 @@
+@use "mixins" as *;
 @use "variables" as *;
+
 .register-page {
-    min-height: 800px;
-    background-color: #ececec;
+    min-height: calc(100vh - $header-hight);
+    background-color: #FBF9F8;
     display: flex;
     justify-content: center;
+    align-items: center;
+    background-image: url("/images/background/register_bg.webp");
+    background-repeat: no-repeat;
+    background-size: 70% auto;
+    background-position: right bottom;
+    @include vp-940 {
+        background-size: 100% auto;
+    }
     &__content {
-        padding-top: 150px;
-        padding-bottom: 100px;
+        padding: 30px 0;
         width: fit-content;
         display: flex;
         flex-direction: column;
+        margin: 0 20px;
     }
     &__title {
         text-align: center;
         font-size: 1.5rem;
         color: $primary-text;
         width: 90%;
-        margin: 0 auto 40px auto;
+        margin: 0 auto 30px auto;
     }
     &__form {
-        background-color: #fcfcfc;
         border-radius: 10px;
-        margin-left: 20px;
-        margin-right: 20px;
+        padding: 30px;
         overflow: hidden;
+        border: 1px solid rgba(109, 61, 19, 0.427);
+        background-color: rgba(255, 255, 255, 0.6);
     }
 }

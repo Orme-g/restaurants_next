@@ -1,12 +1,12 @@
 import { baseFetch } from "@/core/api/baseFetch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useInteractive } from "@/shared/store/interactive.store";
+import { useSnackbar } from "@/shared/store/snackbar.store";
 import type { TComment } from "@/entities/comment/models/comment.types";
 import type { TDeleteCommentDTO } from "@/entities/comment/models/comment.validators";
 
 export function useDeleteComment(topicId: string) {
     const queryClient = useQueryClient();
-    const callSnackbar = useInteractive((state) => state.callSnackbar);
+    const callSnackbar = useSnackbar((state) => state.callSnackbar);
     return useMutation<TComment, Error, TDeleteCommentDTO>({
         mutationFn: (body) =>
             baseFetch("/api/comments/delete-comment", {

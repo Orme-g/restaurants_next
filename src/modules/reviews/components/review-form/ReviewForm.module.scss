@@ -1,0 +1,16 @@
+@use "mixins" as *;
+@use "variables" as *;
+.review-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    &__footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    &__rating {
+        margin-right: auto;
+    }
+}

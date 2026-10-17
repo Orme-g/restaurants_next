@@ -3,7 +3,7 @@ interface IconArrowRightProps {
   color?: string;
   style?: CSSProperties;
 }
-const IconArrowRight = ({ color = '#000000', style }: IconArrowRightProps) => {
+export const IconArrowRight = ({ color = '#000000', style }: IconArrowRightProps) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg" 
@@ -22,4 +22,3 @@ const IconArrowRight = ({ color = '#000000', style }: IconArrowRightProps) => {
   );
 };
 
-export default IconArrowRight;

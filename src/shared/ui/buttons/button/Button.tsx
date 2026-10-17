@@ -4,14 +4,14 @@ import styles from './Button.module.scss';
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type ButtonVariant = 'primary' | 'gray';
+type ButtonVariant = 'primary' | 'gray' | 'green';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
   variant: ButtonVariant;
 };
 
-const Button: React.FC<ButtonProps> = ({children, className, variant = 'primary', disabled = false, type = 'button', ...props}) => {
+export const Button: React.FC<ButtonProps> = ({children, className, variant = 'primary', disabled = false, type = 'button', ...props}) => {
  return (
   <button 
     className={clsx(
@@ -27,5 +27,3 @@ const Button: React.FC<ButtonProps> = ({children, className, variant = 'primary'
   </button>
  )
 };
-
-export default Button;

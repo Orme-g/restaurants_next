@@ -1,10 +1,9 @@
 import styles from "./BlogData.module.scss";
 
-const BlogData = () => {
+export const BlogData = () => {
     return <div>Блог в разработке...</div>;
 };
 
-export default BlogData;
 
 // import React, { useState } from "react";
 // import { Button } from "@mui/material";

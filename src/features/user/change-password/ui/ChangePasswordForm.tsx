@@ -7,7 +7,7 @@ import { useChangePassword } from "../api/useChangePassword";
 import type { IFormData } from "../models/change-password.tyles";
 import type { TChangePasswordDTO } from "@/entities/user/models/user.validators";
 
-const ChangePasswordForm = () => {
+export const ChangePasswordForm = () => {
     const {
         register,
         reset,
@@ -78,4 +78,3 @@ const ChangePasswordForm = () => {
         </form>
     );
 };
-export default ChangePasswordForm;

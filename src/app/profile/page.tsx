@@ -1,6 +1,6 @@
 "use client";
 
-import ProfileData from "@/widgets/user-profile-data/ui/ProfileData";
+import { ProfileData } from "@/widgets/user-profile-data/ui/ProfileData";
 
 import styles from "./page.module.scss";
 

@@ -9,7 +9,7 @@ import Quote from "@editorjs/quote";
 
 import styles from "./Editor.module.scss";
 
-const Editor = () => {
+export const Editor = () => {
     const ref = useRef<EditorJS | null>(null);
     useEffect(() => {
         if (ref.current) return;
@@ -35,4 +35,3 @@ const Editor = () => {
     return <div id="editorjs" className={styles["editor__container"]}></div>;
 };
 
-export default Editor;

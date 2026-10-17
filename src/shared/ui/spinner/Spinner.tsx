@@ -1,9 +1,9 @@
-const Spinner = () => {
+export const Spinner = () => {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
             style={{
-                background: "inherit",
+                background: "transparent",
                 display: "block",
                 shapeRendering: "auto",
                 width: "100%",
@@ -13,7 +13,7 @@ const Spinner = () => {
             preserveAspectRatio="xMidYMid"
         >
             <g transform="rotate(0 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -25,7 +25,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(30 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -37,7 +37,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(60 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -49,7 +49,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(90 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -61,7 +61,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(120 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -73,7 +73,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(150 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -85,7 +85,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(180 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -97,7 +97,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(210 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -109,7 +109,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(240 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -121,7 +121,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(270 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -133,7 +133,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(300 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -145,7 +145,7 @@ const Spinner = () => {
                 </rect>
             </g>
             <g transform="rotate(330 50 50)">
-                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="#9ca2a4">
+                <rect x="47" y="24" rx="3" ry="6" width="6" height="12" fill="currentColor">
                     <animate
                         attributeName="opacity"
                         values="1;0"
@@ -160,4 +160,3 @@ const Spinner = () => {
     );
 };
 
-export default Spinner;

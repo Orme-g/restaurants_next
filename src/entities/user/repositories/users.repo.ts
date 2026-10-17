@@ -1,6 +1,6 @@
 import "server-only";
 
-import User from "../models/user.schema";
+import { User } from "../models/user.schema";
 
 import type { TUser } from "../models/user.types";
 import type { ClientSession } from "mongoose";

@@ -30,6 +30,5 @@ const articleSchema = new Schema(
 
 export type TArticleSchema = InferSchemaType<typeof articleSchema>;
 
-const Article = models.Article || model("Article", articleSchema, "doners");
+export const Article = models.Article || model("Article", articleSchema, "doners");
 
-export default Article;

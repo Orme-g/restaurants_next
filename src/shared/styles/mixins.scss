@@ -1,7 +1,11 @@
 @use 'variables' as *;
+
 @mixin light-text {
 	font-weight: 300;
 	line-height: 1.7;
+}
+@mixin h2-title {
+	font-size: 2rem;
 }
 @mixin blockquote {
 	padding: 20px;
@@ -37,6 +41,29 @@
 	&:active {
 		transform: scale(0.95);
 	}
+}
+
+@mixin inputLabel {
+	font-size: 16px;
+	margin-bottom: 6px;
+	font-weight: 300;
+	transition: color $trans-default;
+}
+@mixin inputError {
+	font-size: 14px;
+	color: #d3302f;
+	font-weight: 300;
+}
+
+@mixin hover-focus {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+  &:focus-visible {
+    @content;
+  }
 }
 // For devices 575 and less
 @mixin vp-575 {

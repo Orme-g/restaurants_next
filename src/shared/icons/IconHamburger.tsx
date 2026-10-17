@@ -3,7 +3,7 @@ interface IconHamburgerProps {
 	color?: string;
 	style?: CSSProperties;
 }
-const IconHamburger = ({ color = '#000000', style }: IconHamburgerProps) => {
+export const IconHamburger = ({ color = '#000000', style }: IconHamburgerProps) => {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
@@ -24,4 +24,3 @@ const IconHamburger = ({ color = '#000000', style }: IconHamburgerProps) => {
 	);
 };
 
-export default IconHamburger;

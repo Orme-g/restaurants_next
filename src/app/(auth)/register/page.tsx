@@ -1,4 +1,4 @@
-import RegisterForm from "@/features/auth/auth-register-form/ui/RegisterForm";
+import { RegisterForm } from "@/modules/auth/components/register-form/RegisterForm";
 import styles from "./page.module.scss";
 const RegisterPage = () => {
     return (

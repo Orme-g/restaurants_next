@@ -1,0 +1,64 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.custom-checkbox {
+    cursor: pointer;
+    position: relative;
+    &.is-error {
+        .custom-checkbox__wrapper {
+            margin-bottom: 5px;
+        }
+        .custom-checkbox__box {
+            border-color: red;
+        }
+    }
+    &__wrapper {
+        display: flex;
+        align-items: center;
+        &:has(.custom-checkbox__text) {
+            .custom-checkbox__box {
+                margin-right: 8px;
+            }
+        }
+    }
+    input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        &:checked + .custom-checkbox__box .custom-checkbox__icon {
+        visibility: visible;
+        opacity: 1;
+        }
+    }
+    &__box {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background-color: #ffffff;
+        border: 1px solid $color-silver;
+        transition: border-color $trans-default;
+    }
+    &__icon {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        transition: visibility 0.2s ease, opacity 0.2s ease;
+        visibility: hidden;
+        color: #000;
+        opacity: 0;
+    }
+    &__text {
+        font-size: 16px;
+        font-weight: 300;
+    }
+    &__error {
+        margin: 0;
+        font-size: 14px;
+        color: red;
+    }
+    
+}

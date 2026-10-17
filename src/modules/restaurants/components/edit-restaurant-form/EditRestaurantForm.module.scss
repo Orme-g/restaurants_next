@@ -1,0 +1,23 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.edit-restaurant-form {
+    &__title {
+        font-weight: 300;
+        margin-bottom: 30px;
+        @include h2-title;
+    }
+    &__inputs-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        width: 60%;
+        margin-bottom: 50px;
+        @include vp-1660 {
+            width: 80%;
+        }
+        @include vp-940 {
+            width: 100%;
+        }
+    }
+}

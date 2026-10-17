@@ -17,8 +17,16 @@
     &:hover {
       opacity: 0.8;
     }
+    @include vp-575 {
+      height: 50px;
+      width: 50px;
+    }
   &__icon {
     height: 30px;
     width: 30px;
+    @include vp-575 {
+      height: 25px;
+      width: 25px;
+    }
   }
 }

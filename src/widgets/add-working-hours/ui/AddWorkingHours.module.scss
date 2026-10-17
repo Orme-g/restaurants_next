@@ -1,0 +1,81 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.add-working-hours {
+    width: 100%;
+    &.is-error {
+        .add-working-hours__label {
+            color: red;
+        }
+    }
+    &__label {
+        @include inputLabel;
+    }
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    &__item {
+        display: flex;
+        align-items: flex-end;
+        margin-bottom: 5px;
+    }
+    &__inputs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-right: 30px;
+        width: 100%;
+    }
+    &__input-days {
+        flex-grow: 1;
+    }
+    &__input-from {
+        flex-grow: 2;
+    }
+    &__input-to {
+        flex-grow: 2;
+    }
+    &__delete-btn {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        aspect-ratio: 1 / 1;
+        background-color: $color-tutu;
+        flex-shrink: 0;
+        border-radius: 5px;
+        outline: none;
+        border: 1px solid rgb(255, 202, 202);
+        svg {
+            height: 24px;
+            width: 24px;
+            color: rgb(255, 88, 88);
+        }
+    }
+    &__error {
+        margin-bottom: 10px;
+        @include inputError;
+    }
+    &__add-btn {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        aspect-ratio: 1 / 1;
+        background-color: $green-color;
+        flex-shrink: 0;
+        border-radius: 5px;
+        outline: none;
+        border: 1px solid #81be44;
+        svg {
+            height: 20px;
+            width: 20px;
+            color: $color-default-white;
+            transform: rotate(45deg);
+        }
+    }
+}

@@ -11,7 +11,7 @@ import { faTwitter, faVk, faInstagram, faGithub } from "@fortawesome/free-brands
 
 import styles from "./Footer.module.scss";
 
-const Footer = () => {
+export const Footer = () => {
     return (
         <footer className={styles["footer"]}>
             <div className={styles["footer__information"]}>
@@ -114,4 +114,3 @@ const Footer = () => {
     );
 };
 
-export default Footer;

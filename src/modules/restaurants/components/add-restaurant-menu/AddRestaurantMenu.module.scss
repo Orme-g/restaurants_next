@@ -1,0 +1,78 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.add-restaurant-menu {
+    width: 100%;
+    &.is-error {
+        .add-restaurant-menu__label {
+            color: red;
+        }
+    }
+    &__label {
+        @include inputLabel;
+    }
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    &__item {
+        display: flex;
+        align-items: flex-end;
+        margin-bottom: 5px;
+    }
+    &__inputs-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        margin-right: 30px;
+    }
+    &__input-title {
+        flex: 1;
+    }
+    &__input-value {
+        flex: 1;
+    }
+    &__delete-btn {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        aspect-ratio: 1 / 1;
+        background-color: $color-tutu;
+        flex-shrink: 0;
+        border-radius: 5px;
+        outline: none;
+        border: 1px solid rgb(255, 202, 202);
+        svg {
+            height: 24px;
+            width: 24px;
+            color: rgb(255, 88, 88);
+        }
+    }
+    &__error {
+        margin-bottom: 10px;
+        @include inputError;
+    }
+    &__add-btn {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        aspect-ratio: 1 / 1;
+        background-color: $green-color;
+        flex-shrink: 0;
+        border-radius: 5px;
+        outline: none;
+        border: 1px solid #81be44;
+        svg {
+            height: 20px;
+            width: 20px;
+            color: $color-default-white;
+            transform: rotate(45deg);
+        }
+    }
+}

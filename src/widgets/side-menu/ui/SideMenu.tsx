@@ -20,7 +20,7 @@ import {
 
 import styles from "./SideMenu.module.scss";
 
-const SideMenu = () => {
+export const SideMenu = () => {
     const [contactUs, setContactUs] = useState(false);
     const { isSideMenuOpen, toggleSideMenu } = useInteractive();
     const toggleContact = () => {
@@ -95,4 +95,3 @@ const SideMenu = () => {
     );
 };
 
-export default SideMenu;

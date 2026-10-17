@@ -1,0 +1,13 @@
+.reviews-block {
+    &__notice {
+        margin: 20px 0;
+        font-size: 1.2rem;
+        font-weight: 300;
+        font-style: italic;
+    }
+    &__reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+}

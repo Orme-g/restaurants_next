@@ -1,8 +1,8 @@
 "use client";
 // Styles in globals.scss
 import React, { useState } from "react";
-import Image from "next/image";
-import useFancybox from "@/shared/lib/useFancybox";
+// import Image from "next/image";
+import { useFancybox } from "@/shared/lib/useFancybox";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Swiper as SwiperCore } from "swiper/types";
 import { FreeMode, Thumbs } from "swiper/modules";
@@ -17,7 +17,7 @@ import styles from './CarouselImages.module.scss';
 interface ICarouselImages {
     images: string[];
 }
-const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
+export const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
     const [fancyboxRef] = useFancybox();
     const [mainSwiper, setMainSwiper] = useState<SwiperCore | null>(null);
     const [thumbsSwiper, setThumbsSwiper] = useState<SwiperCore | null>(null);
@@ -25,8 +25,7 @@ const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
         return (
             <SwiperSlide className="swiper-slide" key={index}>
                 <a data-fancybox="carousel" href={item}>
-                    <Image src={item} alt="restaurant-slide" fill={true} sizes="(max-width:768px)100vw, 50vw"
-                    />
+                    <img src={item} alt="restaurant-slide" />
                 </a>
             </SwiperSlide>
         );
@@ -34,8 +33,7 @@ const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
     const thumbSlides = images.map((item, index) => {
         return (
             <SwiperSlide className="swiper-slide" key={index}>
-                    <Image src={item} alt="restaurant-slide" fill={true} sizes="(max-width:768px)100vw, 50vw"
-                    />
+                    <img src={item} alt="restaurant-slide" />
             </SwiperSlide>
         );
     });
@@ -82,4 +80,3 @@ const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
         </>
     );
 };
-export default CarouselImages;

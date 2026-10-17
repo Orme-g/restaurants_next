@@ -1,0 +1,29 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.checkbox {
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background-color: #ffffff;
+    border: 1px solid $color-silver;
+    &.is-checked {
+        .checkbox__icon {
+            visibility: visible;
+            opacity: 1;
+        }
+    }
+    &__icon {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        transition: visibility 0.4s ease, opacity 0.4s ease;
+        visibility: hidden;
+        color: #000;
+        opacity: 0;
+    }
+}

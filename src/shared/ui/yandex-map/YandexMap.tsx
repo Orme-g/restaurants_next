@@ -1,48 +1,65 @@
 "use client";
-import React from "react";
-import { YMaps, Map, Placemark } from "@iminside/react-yandex-maps";
+import React, { useState, useEffect } from "react";
 
-type YandexMapControl =
-    | "zoomControl"
-    | "rulerControl"
-    | "routeButtonControl"
-    | "trafficControl"
-    | "typeSelector"
-    | "fullscreenControl"
-    | "geolocationControl"
-    | "searchControl";
-type YandexMapModule =
-    | "control.ZoomControl"
-    | "control.FullscreenControl"
-    | "control.SearchControl"
-    | "control.GeolocationControl"
-    | "control.TrafficControl"
-    | "control.TypeSelector"
-    | "control.RouteButtonControl"
-    | "control.RulerControl";
+// Helpers
+import { loadYandexMapApi, TYandexMapApi } from "./loadYandexMapApi";
 
-interface IYandexMapProps {
-    coordinates: number[];
-    zoom: number;
-    controls?: YandexMapControl[];
-    modules?: YandexMapModule[];
-}
-const YandexMap: React.FC<IYandexMapProps> = ({ coordinates, zoom, controls, modules }) => {
+// Types
+import type { IYandexMapProps } from "./YandexMap.types";
+
+import styles from './YandexMap.module.scss';
+
+export const YandexMap: React.FC<IYandexMapProps> = ({ latitude, longitude, marker, zoom = 15 }) => {
+
+
+    const [mapApi, setMapApi] = useState<TYandexMapApi>();
+    const [popupOpen, setPopupOpen] = useState(true);
+ 
+    useEffect(() => {
+        loadYandexMapApi().then(setMapApi);
+    }, []);
+    if (!mapApi) {
+        return null;
+    }
+    const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer } = mapApi.core;
+    const { YMapDefaultMarker } = mapApi.theme;
     return (
-        <YMaps>
-            <Map
-                width={"100%"}
-                height={"100%"}
-                defaultState={{
-                    center: coordinates,
+        <YMap
+            className={styles['yandex-map']}
+            location={mapApi.reactify.useDefault(
+                {
+                    center: [longitude, latitude],
                     zoom,
-                    controls,
-                }}
-                modules={modules}
-            >
-                <Placemark geometry={coordinates} />
-            </Map>
-        </YMaps>
+                }, [longitude, latitude, zoom],
+            )}
+        >
+            <YMapDefaultSchemeLayer />
+            <YMapDefaultFeaturesLayer />
+            {marker && (
+                <YMapDefaultMarker
+                    coordinates={mapApi.reactify.useDefault(
+                        [longitude, latitude],
+                        [longitude, latitude],
+                    )}
+                    // title={marker.title}
+                    // subtitle={marker.subtitle}
+                    iconName="restaurants"
+                    color="brightgreen"
+                    size="normal"
+                    staticHint
+                    onClick={() => setPopupOpen((state) => !state)}
+                    popup={{
+                        content: () => (
+                            <div>
+                                <strong>{marker.title}</strong>
+                                {marker.subtitle && <div>{marker.subtitle}</div>}
+                            </div>
+                        ),
+                        position: "top",
+                        show: popupOpen,
+                    }}
+                />
+            )}
+        </YMap>
     );
 };
-export default YandexMap;

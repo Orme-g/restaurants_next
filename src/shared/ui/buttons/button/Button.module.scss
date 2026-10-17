@@ -15,34 +15,51 @@
   border-radius: 8px;
   overflow: hidden;
   transition: background-color $trans-default;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -30%;
-    width: 40%;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.5),
-      rgba(255, 255, 255, 1),
-    );
-    transform: translateX(-250%) skew(-45deg);  
-    pointer-events: none;
-  }
-  &:hover {
-    &::before {
-      animation: button-flare 0.7s ease;
-    }
-  }
   span {
     z-index: 1;
   }
-}
-.button--primary {
-  background-color: $color-default-white;
-  &:hover {
+  &--primary {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      width: 40%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.5),
+        rgba(255, 255, 255, 1),
+      );
+      transform: translateX(-250%) skew(-45deg);  
+      pointer-events: none;
+    }
+    @include hover-focus {
+      &::before {
+        animation: button-flare 0.7s ease;
+      }
+    }
+    background-color: $color-default-white;
+    &:hover {
+      background-color: $color-white-smoke;
+    }
+  }
+  &--green {
+    font-size: 18px;
+    padding: 10px 20px;
+    // height: 50px;
+    background-color: $green-color;
+    color: $color-default-white;
+    transition: opacity $trans-default;
+    @include hover-focus {
+      opacity: 0.8;
+    }
+  }
+  &:disabled {
+    cursor: not-allowed;
+    pointer-events: none;
     background-color: $color-white-smoke;
   }
 }
+
 
 
 

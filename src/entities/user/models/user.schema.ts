@@ -91,6 +91,5 @@ const userSchema = new Schema(
 );
 
 export type TUserSchema = InferSchemaType<typeof userSchema>;
-const User = models.User || model("User", userSchema);
+export const User = models.User || model("User", userSchema);
 
-export default User;

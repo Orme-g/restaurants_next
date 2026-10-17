@@ -1,32 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
-import { registerUser } from "@/processes/auth/services/auth.service";
-import { connectMongoose } from "@/core/db/mongoose";
-import { registerDataSchema } from "@/processes/auth/model/auth.validators";
+import { registerUser } from "@/modules/auth/services/auth.service";
+import { registerDataSchema } from "@/modules/auth/models/auth.validators";
+import { Prisma } from "@/generated/prisma";
+import { createApiError } from "@/core/error/createApiError";
 
-import { ZodError } from "zod";
+import { z } from "zod";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-    await connectMongoose();
     try {
-        const body = await request.json();
-        const data = registerDataSchema.parse(body);
-        await registerUser(data);
+        const body = await request.json().catch(() => null);
+        const validatedBody = registerDataSchema.safeParse(body);
+        if (!validatedBody.success) {
+            const errors = z.flattenError(validatedBody.error);
+            return createApiError({
+                code: 'VALIDATION_ERROR',
+                statusCode: 400,
+                message: 'Ошибка валидации данных регистрации',
+                fieldErrors: errors.fieldErrors,
+            })
+        }
+        await registerUser(validatedBody.data);
         return NextResponse.json({ message: "Регистрация прошла успешно" }, { status: 201 });
     } catch (error) {
-        if (error instanceof ZodError) {
-            return NextResponse.json(
-                { message: "Данные не прошли валидацию на сервере" },
-                { status: 400 }
-            );
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            return createApiError({
+                code: 'USER_EXISTS',
+                statusCode: 409,
+                message: 'Пользователь с таким никнеймом или почтой уже существует',
+            })
         }
-        if (error instanceof Error) {
-            return NextResponse.json(
-                { message: `Ошибка регистрации: ${error.message}` },
-                { status: 400 }
-            );
-        }
-        return NextResponse.json({ message: `Неизвестная ошибка регистрации` }, { status: 500 });
+        console.error('Register error', error);
+        return createApiError({
+            code: 'INTERNAL_ERROR',
+            statusCode: 500,
+            message: 'Неизвестная ошибка регистрации',
+        })
     }
 }

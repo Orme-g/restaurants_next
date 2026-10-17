@@ -1,0 +1,111 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.review-card {
+    position: relative;
+    height: fit-content;
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 2px 1px 20px -3px rgba(34, 60, 80, 0.15);
+
+    &__header {
+        border-bottom: 1px solid #e0e0e0;
+        display: grid;
+        grid-template-columns: 15fr 20fr 65fr;
+        align-items: center;
+        justify-items: center;
+    }
+    &__header-left {
+        height: 70px;
+        margin: 10px 10px 10px 20px;
+        img {
+            display: block;
+            border-radius: 100%;
+            height: 100%;
+            object-fit: cover;
+            background-color: #f4f4f4;
+        }
+    }
+
+    &__header-center {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &__username {
+        font-size: 1.3rem;
+    }
+
+    &__userstatus {
+        @include light-text;
+        font-size: 0.9rem;
+        font-style: italic;
+    }
+
+    &__header-right {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        gap: 5px;
+        align-items: flex-end;
+        padding: 10px 20px;
+    }
+    &__date {
+        font-weight: 300;
+        font-style: italic;
+        font-size: 1rem;
+    }
+    &__status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    &__status-sign {
+        display: block;
+        height: 8px;
+        width: 8px;
+        border-radius: 100%;
+        &.is-published {
+            background-color: #68bc68;
+        }
+        &.is-pending {
+            background-color: #fed338;
+        }
+        &.is-rejected {
+            background-color: #f45454;
+        }
+    }
+    &__status-text {
+        font-weight: 300;
+        font-style: italic;
+        font-size: 0.9rem;
+    }
+    &__body {
+        padding: 25px 40px;
+        display: grid;
+        grid-template-columns: 1fr 3fr;
+        gap: 30px;
+    }
+    &__title {
+        justify-self: end;
+        white-space: nowrap;
+    }
+
+    &__value {
+        @include light-text;
+        line-height: 1.25;
+    }
+    &__edit-btn {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+    }
+    &__form {
+        padding: 30px 20px;
+    }
+}
+

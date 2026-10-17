@@ -13,40 +13,162 @@ datasource db {
 }
 
 model Restaurant {
-  id  String  @id @default(uuid()) @db.Uuid
-  slug  String  @unique
-  name  String
-  shortDescription  String  @map("short_description")
-  description  String
-  address  String
-  averageBill  Int? @map("average_bill")
-  phone String?
-  city  String
-  cuisines  RestaurantCuisine[]
-  latitude  Float?
-  longitude Float?
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  @@map("restaurants")
+  id               String                   @id @default(uuid()) @db.Uuid
+  slug             String                   @unique
+  name             String
+  shortDescription String                   @map("short_description")
+  description      Json?
+  averageRating    Float                    @default(0) @map("average_rating")
+  ratingCount      Int                      @default(0) @map("rating_count")
+  address          String
+  mainImageId      String                   @map("main_image_id") @db.Uuid
+  mainImage        MediaAsset               @relation("RestaurantMainImage", fields: [mainImageId], references: [id], onDelete: Restrict)
+  images           RestaurantImage[]
+  reviews          Review[]
+  averageBill      Int?                     @map("average_bill")
+  workingHours     Json                     @default("[]") @map("working_hours")
+  menus            Json                     @default("[]")
+  phone            String?
+  city             String
+  cuisines         RestaurantCuisine[]
+  latitude         Float?
+  longitude        Float?
+  favoritedBy      UserFavoriteRestaurant[]
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
 
+  @@map("restaurants")
 }
 
 model Cuisine {
-  id  String @id @default(uuid()) @db.Uuid
-  name  String  @unique
-  slug  String  @unique
-  restaurants   RestaurantCuisine[]
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id          String              @id @default(uuid()) @db.Uuid
+  name        String              @unique
+  slug        String              @unique
+  restaurants RestaurantCuisine[]
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
   @@map("cuisines")
 }
 
 model RestaurantCuisine {
-  restaurantId  String  @db.Uuid  @map("restaurant_id")
-  cuisineId   String  @db.Uuid  @map("cuisine_id")
-  restaurant  Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  cuisine   Cuisine @relation(fields: [cuisineId], references: [id], onDelete: Cascade)
+  restaurantId String     @map("restaurant_id") @db.Uuid
+  cuisineId    String     @map("cuisine_id") @db.Uuid
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  cuisine      Cuisine    @relation(fields: [cuisineId], references: [id], onDelete: Cascade)
 
   @@id([restaurantId, cuisineId])
   @@map("restaurant_cuisines")
+}
+
+model MediaAsset {
+  id        String @id @default(uuid()) @db.Uuid
+  bucket    String
+  key       String
+  mimeType  String @map("mime_type")
+  sizeBytes BigInt @map("size_bytes")
+  width     Int?
+  height    Int?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  restaurantMainImage Restaurant[]      @relation("RestaurantMainImage")
+  restaurantImages    RestaurantImage[]
+  userAvatars         User[]            @relation("UserAvatar")
+
+  @@unique([bucket, key])
+  @@map("media_assets")
+}
+
+model RestaurantImage {
+  id String @id @default(uuid()) @db.Uuid
+
+  restaurantId String @map("restaurant_id") @db.Uuid
+  mediaId      String @map("media_id") @db.Uuid
+
+  sortOrder Int @default(0) @map("sort_order")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  media MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([restaurantId, mediaId])
+  @@index([restaurantId, sortOrder])
+  @@map("restaurant_images")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  username            String                   @unique
+  email               String                   @unique
+  name                String
+  surname             String?
+  passwordHash        String                   @map("password_hash")
+  role                UserRole                 @default(USER)
+  avatarId            String?                  @map("avatar_id") @db.Uuid
+  avatar              MediaAsset?              @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+  reviews             Review[]
+  sessions            Session[]
+  favoriteRestaurants UserFavoriteRestaurant[]
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  updatedAt           DateTime                 @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model UserFavoriteRestaurant {
+  userId       String     @map("user_id") @db.Uuid
+  restaurantId String     @map("restaurant_id") @db.Uuid
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@id([userId, restaurantId])
+  @@index([restaurantId])
+  @@map("user_favorite_restaurants")
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+model Review {
+  id           String       @id @default(uuid()) @db.Uuid
+  restaurantId String       @map("restaurant_id") @db.Uuid
+  authorId     String?      @map("author_id") @db.Uuid
+  positiveText String       @map("positive_text")
+  negativeText String       @map("negative_text")
+  rating       Float
+  status       ReviewStatus @default(PENDING)
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  author       User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@unique([authorId, restaurantId])
+  @@index([restaurantId, status, createdAt])
+  @@map("reviews")
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  userId     String   @map("user_id") @db.Uuid
+  expiresAt  DateTime @map("expires_at")
+  lastUsedAt DateTime @default(now()) @map("last_used_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }

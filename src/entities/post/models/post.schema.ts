@@ -18,6 +18,5 @@ const blogPostSchema = new Schema(
 
 export type TBlogPostSchema = InferSchemaType<typeof blogPostSchema>;
 
-const BlogPost = models.BlogPost || model("BlogPost", blogPostSchema);
+export const BlogPost = models.BlogPost || model("BlogPost", blogPostSchema);
 
-export default BlogPost;

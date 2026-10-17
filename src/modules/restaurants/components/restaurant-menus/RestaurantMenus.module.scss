@@ -1,0 +1,18 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.restaurant-menus {
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    &__link {
+        font-size: 1.1rem;
+        color: $green-color;
+        transition: opacity $trans-default;
+        @include hover-focus {
+            opacity: 0.7;
+        }
+    }
+}

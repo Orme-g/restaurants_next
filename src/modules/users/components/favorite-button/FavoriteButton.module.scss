@@ -1,0 +1,11 @@
+@use "variables" as *;
+.favourite {
+    &__button {
+        cursor: pointer;
+        height: 32px;
+        width: 32px;
+        background-color: transparent;
+        border: none;
+        color: $green-color;
+    }
+}

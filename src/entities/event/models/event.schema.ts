@@ -18,6 +18,5 @@ const eventSchema = new Schema(
     { timestamps: true }
 );
 export type TEventSchema = InferSchemaType<typeof eventSchema>;
-const Event = models.Event || model("Event", eventSchema);
+export const Event = models.Event || model("Event", eventSchema);
 
-export default Event;

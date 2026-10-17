@@ -1,4 +1,4 @@
-function calculateExperience(reviews: number): string {
+export function calculateExperience(reviews: number): string {
     if (reviews < 5) {
         return "Новичок";
     } else if (reviews >= 5 && reviews < 20) {
@@ -12,4 +12,3 @@ function calculateExperience(reviews: number): string {
     }
 }
 
-export default calculateExperience;

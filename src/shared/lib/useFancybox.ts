@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import {type FancyboxOptions, Fancybox} from "@fancyapps/ui/dist/fancybox/";
 
-export default function useFancybox(options: Partial<FancyboxOptions> = {}) {
+export function useFancybox(options: Partial<FancyboxOptions> = {}) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (root) {
