@@ -1,0 +1,43 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.restaurant-selector {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	width: 100%;
+	max-width: 720px;
+
+	&__title {
+		margin: 0;
+		font-size: 2rem;
+		font-weight: 300;
+
+		@include vp-575 {
+			font-size: 1.6rem;
+		}
+	}
+	&__select-wrapper {
+		display: flex;
+		align-items: flex-end;
+		gap: 10px;
+	}
+	&__link {
+		height: 50px;
+		visibility: hidden;
+		opacity: 0;
+		flex-shrink: 0;
+		transition: visibility $trans-default opacity $trans-default;
+		&.is-visible {
+			visibility: visible;
+			opacity: 1;
+		}
+	}
+	&__selection {
+		margin: 0;
+		color: $primary-text;
+		font-size: 16px;
+		font-weight: 300;
+		line-height: 1.5;
+	}
+}

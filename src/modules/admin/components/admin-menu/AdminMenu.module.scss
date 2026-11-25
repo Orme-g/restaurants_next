@@ -1,0 +1,85 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.admin-menu {
+	display: flex;
+	flex-direction: column;
+	padding-top: 20px;
+	width: 300px;
+	height: 100%;
+	min-height: 0;
+	background-color: $color-white-smoke;
+	border-right: $divider-style;
+
+	@include vp-940 {
+		display: none;
+		position: fixed;
+		inset: $header-hight 0 0;
+		z-index: 11;
+		width: 100%;
+		height: auto;
+		border: none;
+	}
+
+	&--open {
+		@include vp-940 {
+			display: flex;
+		}
+	}
+
+	&__toggle,
+	&__close {
+		display: none;
+		cursor: pointer;
+		border: none;
+
+		&:focus-visible {
+			outline: 2px solid $green-color;
+			outline-offset: 2px;
+		}
+	}
+
+	&__toggle {
+		@include vp-940 {
+			position: fixed;
+			top: calc($header-hight + 10px);
+			left: 10px;
+			z-index: 10;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			min-height: 48px;
+			padding: 10px 12px;
+			background-color: $color-white-smoke;
+			border: $divider-style;
+			border-radius: 8px;
+			font-size: 15px;
+		}
+	}
+
+	&__close {
+		@include vp-940 {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			align-self: flex-end;
+			flex-shrink: 0;
+			width: 44px;
+			height: 44px;
+			margin-right: 12px;
+			border-radius: 8px;
+			background-color: transparent;
+
+			&:hover {
+				background-color: $color-whisper;
+			}
+		}
+	}
+
+	&__icon {
+		display: block;
+		flex-shrink: 0;
+		width: 24px;
+		height: 24px;
+	}
+}

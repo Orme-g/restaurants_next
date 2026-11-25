@@ -1,0 +1,128 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.review-moderation-card {
+	position: relative;
+	width: 100%;
+	max-width: 900px;
+	padding: 20px;
+	border: 1px solid $color-whisper;
+	border-radius: 10px;
+	background-color: $color-default-white;
+	color: $primary-text;
+	font-size: 15px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+
+	&__header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+		padding-right: 10px;
+
+		@include vp-575 {
+			flex-direction: column;
+			gap: 12px;
+		}
+	}
+
+	&__restaurant {
+		min-width: 0;
+		margin-bottom: 20px;
+		@include vp-575 {
+			margin-bottom: 12px;
+		}
+	}
+
+	&__title {
+		font-size: 20px;
+		font-weight: 600;
+	}
+
+	&__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		margin-top: 6px;
+		color: #737373;
+		font-size: 13px;
+	}
+
+	&__status {
+		flex-shrink: 0;
+		padding: 5px 10px;
+		border-radius: 6px;
+		background-color: #fff3d6;
+		color: #795719;
+		font-size: 12px;
+		@include vp-575 {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			height: 15px;
+			width: 15px;
+			padding: 0;
+			border-radius: 100%;
+		}
+	}
+	&__status-text {
+		@include vp-575 {
+			display: none;
+		}
+	}
+
+	&__rating {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		font-size: 14px;
+		margin-bottom: 20px;
+		@include vp-575 {
+			margin-bottom: 12px;
+		}
+	}
+
+	&__body {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	&__label {
+		display: block;
+		font-size: 14px;
+		font-weight: 600;
+	}
+
+	&__text {
+		margin-top: 6px;
+		white-space: pre-wrap;
+	}
+
+	&__previous {
+		margin-top: 20px;
+		padding: 14px 16px;
+		border-left: 3px solid #ec6e6e;
+		border-radius: 4px;
+		background-color: #fae5e5;
+		font-size: 14px;
+	}
+
+	&__footer {
+		margin-top: 24px;
+		padding-top: 20px;
+		border-top: 1px solid $color-whisper;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 20px;
+
+		@include vp-575 {
+			flex-direction: column;
+		}
+	}
+}

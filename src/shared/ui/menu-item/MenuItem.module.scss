@@ -1,0 +1,70 @@
+@use 'variables' as *;
+
+.menu-item {
+	min-width: 0;
+	margin-top: 4px;
+
+	&__link {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 12px;
+		border-radius: 8px;
+		font-size: 16px;
+		line-height: 1.4;
+		transition: background-color 0.2s ease;
+
+		&:hover,
+		&--active {
+			background-color: $color-whisper;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $green-color;
+			outline-offset: -2px;
+		}
+
+		&--active {
+			font-weight: 600;
+		}
+	}
+
+	&__icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 20px;
+		height: 20px;
+	}
+
+	&__text {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	&__badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		min-width: 24px;
+		height: 24px;
+		padding: 0 6px;
+		border-radius: 999px;
+		color: $color-default-white;
+		background-color: $green-color;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1;
+	}
+
+	&__children {
+		margin: 0 0 0 16px;
+		padding: 0;
+		list-style: none;
+	}
+}

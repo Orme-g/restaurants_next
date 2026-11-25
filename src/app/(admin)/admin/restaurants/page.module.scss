@@ -1,0 +1,11 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.admin-restaurants {
+    &__create-block {
+        margin-top: 50px;
+        display: flex;
+        align-items: flex-end;
+        gap: 15px;
+    }
+}

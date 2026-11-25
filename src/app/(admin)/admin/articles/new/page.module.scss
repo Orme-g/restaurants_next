@@ -1,0 +1,13 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.add-article {
+    &__title {
+        font-weight: 300;
+        margin-bottom: 30px;
+        @include h2-title;
+        span {
+            font-weight: 500;
+        }
+    }
+}

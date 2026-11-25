@@ -1,0 +1,39 @@
+@use "mixins" as *;
+@use "variables" as *;
+
+.article-restaurant-selector {
+    &__list {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+    &__restaurant-name {
+        font-size: 1rem;
+        font-weight: 300;
+        font-style: italic;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 0.25em;
+    }
+    &__delete-btn {
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+        height: 20px;
+        width: 20px;
+        border: none;
+        background-color: transparent;
+        svg {
+            color: $color-error;
+        }
+    }
+}

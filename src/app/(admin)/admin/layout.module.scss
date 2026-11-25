@@ -1,0 +1,30 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.admin-layout {
+	display: flex;
+	align-items: flex-start;
+	min-height: calc(100dvh - $header-hight);
+	color: $primary-text;
+
+	&__menu {
+		position: sticky;
+		top: $header-hight;
+		z-index: 9;
+		height: calc(100dvh - $header-hight);
+		min-height: 0;
+
+		@include vp-940 {
+			height: 0;
+		}
+	}
+
+	&__content {
+		flex: 1;
+		min-width: 0;
+		padding: 24px;
+		@include vp-940 {
+			padding: 64px 12px 16px;
+		}
+	}
+}

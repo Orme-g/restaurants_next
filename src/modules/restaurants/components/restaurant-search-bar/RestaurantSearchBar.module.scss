@@ -1,0 +1,116 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.restaurant-search-bar {
+	position: relative;
+	width: 100%;
+	color: $primary-text;
+
+	&__input {
+		border-radius: 8px;
+		box-shadow: 0 6px 24px rgba($color-default-black, 0.08);
+		transition: box-shadow 0.2s ease;
+
+		&:focus-within {
+			box-shadow: 0 0 0 3px rgba($green-color, 0.18), 0 6px 24px rgba($color-default-black, 0.08);
+		}
+	}
+
+	&__list {
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 0;
+		z-index: 10;
+		width: 100%;
+		max-height: min(320px, 45dvh);
+		margin: 0;
+		padding: 6px;
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		list-style: none;
+		background-color: $color-default-white;
+		border: 1px solid rgba($green-color, 0.25);
+		border-radius: 12px;
+		box-shadow: 0 12px 32px rgba($color-default-black, 0.12);
+		scrollbar-width: thin;
+		scrollbar-color: $color-silver transparent;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+
+		@include vp-575 {
+			padding: 4px;
+		}
+		&.is-open {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+		}
+	}
+
+	&__item {
+		font-size: 16px;
+		line-height: 1.5;
+		color: inherit;
+		& + & {
+			border-top: 1px solid $color-white-smoke;
+		}
+	}
+
+	&__text {
+		display: flex;
+		align-items: center;
+		min-height: 30px;
+		padding: 12px 14px;
+		width: 100%;
+		height: 100%;
+		font-weight: 300;
+	}
+
+	&__link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 50px;
+		padding: 12px 14px;
+		border-radius: 6px;
+		height: 100%;
+		width: 100%;
+		text-decoration: none;
+		transition: background-color 0.2s ease, color 0.2s ease;
+
+		@include hover-focus {
+			color: #42662e;
+			background-color: rgba($green-color, 0.12);
+		}
+
+		&:focus-visible {
+			outline: 2px solid $green-color;
+			outline-offset: -2px;
+		}
+
+		@include vp-575 {
+			gap: 12px;
+			padding: 12px;
+		}
+	}
+
+	&__name {
+		min-width: 0;
+		overflow-wrap: anywhere;
+		font-weight: 300;
+		span {
+			font-weight: 400;
+		}
+	}
+
+	&__arrow {
+		flex-shrink: 0;
+		width: 9px;
+		height: 12px;
+		color: $green-color;
+	}
+}
