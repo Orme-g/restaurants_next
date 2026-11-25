@@ -23,7 +23,7 @@ export const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
     const [thumbsSwiper, setThumbsSwiper] = useState<SwiperCore | null>(null);
     const mainSlides = images.map((item, index) => {
         return (
-            <SwiperSlide className="swiper-slide" key={index}>
+            <SwiperSlide className={styles['carousel-images__main-slide']}key={index}>
                 <a data-fancybox="carousel" href={item}>
                     <img src={item} alt="restaurant-slide" />
                 </a>
@@ -32,7 +32,7 @@ export const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
     });
     const thumbSlides = images.map((item, index) => {
         return (
-            <SwiperSlide className="swiper-slide" key={index}>
+            <SwiperSlide className={styles['carousel-images__thumb-slide']} key={index}>
                     <img src={item} alt="restaurant-slide" />
             </SwiperSlide>
         );
@@ -52,7 +52,7 @@ export const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
                     spaceBetween={10}
                     modules={[FreeMode, Thumbs]}
                     thumbs={{ swiper: thumbsSwiper }}
-                    className="mySwiper2"
+                    className={styles['carousel-images__main']}
                     onSwiper={setMainSwiper}
                 >
                     {mainSlides}
@@ -73,7 +73,7 @@ export const CarouselImages: React.FC<ICarouselImages> = ({ images }) => {
                 loop={true}
                 watchSlidesProgress={true}
                 modules={[FreeMode, Thumbs]}
-                className="mySwiper"
+                className={styles['carousel-images__thumbs']}
             >
                 {thumbSlides}
             </Swiper>

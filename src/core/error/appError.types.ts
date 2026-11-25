@@ -6,7 +6,10 @@ export type TApiErrorCode =
     | "REVIEW_EXISTS"
     | "USER_EXISTS"
     | "INTERNAL_ERROR"
-    | "NOT_FOUND";
+    | "NOT_FOUND"
+    | "CONFLICT"
+    | "DATA_STALE";
+
 
 export type TFieldErrors = Record<string, string[] | undefined>;
 

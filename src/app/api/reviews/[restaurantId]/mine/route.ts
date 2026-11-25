@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getUserReviewForRestaurant, updateUserReview } from "@/modules/reviews/services/reviews.services";
 import { validateSessionToken } from "@/modules/auth/services/auth.service";
 import { restaurantIdSchema } from "@/modules/restaurants/models/restaurant.validators";
@@ -101,20 +102,32 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
                 fieldErrors: errors,
             })
         }
-        const updatedReview = await updateUserReview(userId, validatedRestaurantId.data, validatedUpdateBody.data);
-        return NextResponse.json(updatedReview, {
+        const { review, restaurantSlug } = await updateUserReview(userId, validatedRestaurantId.data, validatedUpdateBody.data);
+        if (restaurantSlug !== null) {
+            revalidatePath(`/restaurants/${restaurantSlug}`);
+        }
+        return NextResponse.json(review, {
             status: 200,
             headers: {
                 "Cache-Control": "no-store",
             },
         })
     } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-            return createApiError({
-                code: "NOT_FOUND",
-                statusCode: 404,
-                message: "Отзыв не найден",
-            });
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            if (error.code === 'P2025') {
+                return createApiError({
+                    code: "NOT_FOUND",
+                    statusCode: 404,
+                    message: "Отзыв не найден",
+                });
+            }
+            if (error.code === 'P2034') {
+                return createApiError({
+                    code: "CONFLICT",
+                    statusCode: 409,
+                    message: "Конфликт параллельных изменений. Повторите действие",
+                });
+            }
         }
         console.error("Update review error:", error);
         return createApiError({

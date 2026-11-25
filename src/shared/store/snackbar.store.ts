@@ -8,29 +8,40 @@ interface ISnackbarData {
 interface ISnackbarStore {
     displaySnackbar: boolean;
     snackbarData: ISnackbarData;
+    queue: ISnackbarData[];
     callSnackbar: (data: ISnackbarData) => void;
     hideSnackbar: () => void;
 }
 
-export const useSnackbar = create<ISnackbarStore>((set, get) => ({
+export const useSnackbar = create<ISnackbarStore>((set) => ({
     displaySnackbar: false,
     snackbarData: {text: '', type: 'success'},
+    queue: [],
     callSnackbar: (data) => {
-    const isOpen = get().displaySnackbar;
-        if (!isOpen) {
-            set({
-                snackbarData: data,
+        set((state) => {
+            if (state.displaySnackbar) {
+                return {
+                    queue: [...state.queue, data]
+                };
+            }
+            return {
+                snackbarData: {...data},
                 displaySnackbar: true,
-            });
-            return;
-        }
-        set({displaySnackbar: false});
-        setTimeout(() => {
-            set({
-                snackbarData: data,
-                displaySnackbar: true,
-            });
-        }, 400);
+            };
+        });
     },
-    hideSnackbar: () => set({ displaySnackbar: false }),
+    hideSnackbar: () => {
+        set((state) => {
+            const [next, ...remaining] = state.queue;
+            if (next) {
+                return {
+                    snackbarData: {...next},
+                    queue: remaining,
+                };
+            }
+            return {
+                displaySnackbar: false,
+            };
+        });
+    },
 }));

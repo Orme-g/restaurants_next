@@ -1,4 +1,4 @@
-// import { RestaurantSearchBar } from "@/features/restaurant/restaurant-serach/ui/RestaurantSearchBar";
+import { RestaurantSearchBar } from "@/modules/restaurants/components/restaurant-search-bar/RestaurantSearchBar";
 import CardsGrid from "@/widgets/last-added-restaurants/ui/CardsGrid";
 // import RestaurantSelection from "@/widgets/restaurant-selection/ui/RestaurantSelection";
 // import { getRestaurantsBySortCriteria } from "@/entities/restaurant/services/restaurant.service";
@@ -18,9 +18,9 @@ export default async function Home() {
     // const bestRestaurants = await getRestaurantsBySortCriteria('best', 6);
     return (
         <>
-            <section className={styles["hero"]}>
-                <div className={styles["hero__search-bar"]}>
-                    {/* <RestaurantSearchBar /> */}
+            <section className={styles["intro"]}>
+                <div className={styles["intro__search-bar"]}>
+                    <RestaurantSearchBar />
                 </div>
             </section>
             <section className={styles["last-added-restaurants"]}>

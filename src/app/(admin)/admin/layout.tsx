@@ -1,31 +1,23 @@
 import React from "react";
+import { requireAdmin } from "@/modules/admin/guards/requireAdmin";
 
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-
-import { validateSessionToken } from "@/modules/auth/services/auth.service";
-import { getAuthUserById } from "@/modules/users/services/user.service";
+// UI
+import { AdminMenu } from "@/modules/admin/components/admin-menu/AdminMenu";
+import styles from "./layout.module.scss";
 
 export default async function AdminLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('session')?.value;
-    if (!token) {
-        redirect('/login');
-    }
-    const userId = await validateSessionToken(token);
-    if (!userId) {
-        redirect('/login');
-    }
-    const user = await getAuthUserById(userId);
-
-    if (!user || user.role !== 'ADMIN') {
-        redirect('/');
-    }
-
-    return children;
+    await requireAdmin();
+    return (
+        <div className={styles["admin-layout"]}>
+            <aside className={styles["admin-layout__menu"]}>
+                <AdminMenu />
+            </aside>
+            <div className={styles["admin-layout__content"]}>{children}</div>
+        </div>
+    );
 
 }

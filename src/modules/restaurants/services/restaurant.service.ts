@@ -1,5 +1,5 @@
 import 'server-only';
-// Новые импорты
+
 import * as restaurantRepo from "../repositories/restaurant.repo";
 import * as mediaRepo from "@/shared/repositories/media/media.repo";
 import { randomUUID } from "crypto";
@@ -7,33 +7,30 @@ import { uploadImage, uploadImages, IUploadedImage } from "@/shared/services/med
 import { deleteObjectsQuietly } from "@/core/object-storage/objectStorage.service";
 import { prisma } from "@/core/db/prisma";
 import { Prisma } from "@/generated/prisma";
-import { createMediaAsset } from "@/shared/repositories/media/media.repo";
 import { buildImageUrl } from "@/shared/lib/buildImageUrl";
 import slugify from "slugify";
 
-import type { ICreateRestaurantPayload, IRestaurantMenuItem, IUpdateRestaurantReadyData, IUpdateRestaurantRepositoryData } from "../../../modules/restaurants/models/restaurant.types";
-import type { IAddRestaurantDTO } from "../../../modules/restaurants/models/restaurant.dto";
+import type { ICreateRestaurantPayload, IRestaurantMenuItem, IUpdateRestaurantReadyData, IUpdateRestaurantRepositoryData, IRestaurantScheduleItem } from "../../../modules/restaurants/models/restaurant.types";
+import type { ICreateRestaurantDTO, IRestaurantsListItem, ICreateRestaurantResponseDTO, IUpdateRestaurantResponseDTO, IRestaurantSearchResultDTO } from "../../../modules/restaurants/models/restaurant.dto";
 import type { OutputData } from "@editorjs/editorjs";
-import type { IRestaurantScheduleItem } from "../../../modules/restaurants/models/restaurant.types";
 
 // Создаём новый ресторан
-export async function createRestaurant(data: IAddRestaurantDTO) {
+export async function createRestaurant(data: ICreateRestaurantDTO): Promise<ICreateRestaurantResponseDTO> {
     const { payload, mainImage, galleryImages } = data;
     const uploadedKeys: string[] = []; 
     try {
         const restaurantId = randomUUID();
+        const shortId = restaurantId.replaceAll('-', '').slice(0, 8);
         const baseSlug = slugify(payload.name, {
             lower: true,
             strict: true,
             locale: "ru",
         });
-        let slug = baseSlug;
-        const existSlug = await restaurantRepo.getRestaurantIdBySlug(baseSlug);
+        let slug = baseSlug === '' ? `restaurant-${shortId}` : baseSlug;
+        const existSlug = await restaurantRepo.getRestaurantIdBySlug(slug);
         if (existSlug) {
-            const shortId = restaurantId.replaceAll('-', '').slice(0, 8);
-            slug = `${baseSlug}-${shortId}`;
+            slug = `${slug}-${shortId}`;
         }
-        
         const descriptionJson = JSON.parse(JSON.stringify(payload.description)) as Prisma.InputJsonValue;
         const normalizedWorkingHours = payload.workingHours.map((item) => ({
             days: item.days.trim().toLocaleLowerCase(),
@@ -61,39 +58,37 @@ export async function createRestaurant(data: IAddRestaurantDTO) {
             sortOrder: galleryImages[index].sortOrder,
         }));
 
-        await prisma.$transaction(async (tx) => {
+        const result = await prisma.$transaction(async (tx) => {
             const mainMediaAsset = await mediaRepo.createMediaAsset(tx, uploadMainImage);
-
-            const preparedPayload: ICreateRestaurantPayload = {
-                ...payload,
-                slug,
-                description: descriptionJson,
-                workingHours: workingHoursJson,
-                menus: menusJson,
-                id: restaurantId,
-                mainImageId: mainMediaAsset.id,
+        const uploadGalleryMediaAssets = await Promise.all(
+                uploadedGalleryWithSortOrder.map((asset) => mediaRepo.createMediaAsset(tx, asset))
+        );
+        const galleryData = uploadGalleryMediaAssets.map((media, index) => ({
+            mediaId: media.id, 
+            sortOrder: uploadedGalleryWithSortOrder[index].sortOrder,
+        }));
+        const preparedCuisines = Array.from(new Set(payload.cuisines));
+        const preparedPayload: ICreateRestaurantPayload = {
+            ...payload,
+            slug,
+            description: descriptionJson,
+            workingHours: workingHoursJson,
+            menus: menusJson,
+            id: restaurantId,
+            mainImageId: mainMediaAsset.id,
+            images: {
+                create: galleryData,
+            },
+            cuisines: {
+                create: preparedCuisines.map((cuisineId) => ({ cuisineId})),
             }
-
-            await restaurantRepo.createRestaurant(tx, preparedPayload);
-
-            const uploadGalleryMediaAssets = await Promise.all(
-                uploadedGalleryWithSortOrder.map((asset) => createMediaAsset(tx, asset))
-            )
-
-            await restaurantRepo.createRestaurantGallery(
-                tx, 
-                uploadGalleryMediaAssets.map((asset, index) => ({
-                    restaurantId,
-                    mediaId: asset.id,
-                    sortOrder: uploadedGalleryWithSortOrder[index].sortOrder,
-                }))
-            )
-
-            await restaurantRepo.createRestaurantCuisines(tx, restaurantId, payload.cuisines);
+        }
+        return await restaurantRepo.createRestaurant(tx, preparedPayload);
         })
         return {
-            id: restaurantId,
-            slug,
+            id: result.id,
+            slug: result.slug,
+            name: result.name,
         }
 
     } catch(error) {
@@ -104,7 +99,7 @@ export async function createRestaurant(data: IAddRestaurantDTO) {
 }
 
 // Обновляем данные ресторана
-export async function updateRestaurant(data: IUpdateRestaurantReadyData) {
+export async function updateRestaurant(data: IUpdateRestaurantReadyData): Promise<IUpdateRestaurantResponseDTO | null> {
     const {id, payload, mainImage, galleryImages} = data;
     const restaurant = await restaurantRepo.getRestaurantById(id);
     if (!restaurant) {
@@ -159,6 +154,19 @@ export async function updateRestaurant(data: IUpdateRestaurantReadyData) {
                 const mainMediaAsset = await mediaRepo.createMediaAsset(tx, uploadedMainImage);
                 newMainImageId = mainMediaAsset.id;
             }
+            const newGalleryMediaAssets = await Promise.all(
+                newUploadedImagesWithSortOrder.map((image) => mediaRepo.createMediaAsset(tx, image))
+            );
+            const existingGalleryData = existingImagesFromForm.map((image) => ({
+                mediaId: image.mediaId,
+                sortOrder: image.sortOrder,
+            }));
+            const newGalleryData = newGalleryMediaAssets.map((image, index) => ({
+                mediaId: image.id,
+                sortOrder: newUploadedImagesWithSortOrder[index].sortOrder,
+            }));
+            const updatedGalleryData = [...existingGalleryData, ...newGalleryData];
+            const preparedCuisines = Array.from(new Set(payload.cuisines));
             const preparedData: IUpdateRestaurantRepositoryData = {
                 name: payload.name,
                 shortDescription: payload.shortDescription,
@@ -172,24 +180,16 @@ export async function updateRestaurant(data: IUpdateRestaurantReadyData) {
                 latitude: payload.latitude ?? null,
                 longitude: payload.longitude ?? null,
                 mainImageId: newMainImageId,
+                images: {
+                    deleteMany: {},
+                    create: updatedGalleryData,
+                },
+                cuisines: {
+                    deleteMany: {},
+                    create: preparedCuisines.map((cuisineId) => ({cuisineId})),
+                }
             }
-            await restaurantRepo.updateRestaurant(tx, id, preparedData);
-            const newGalleryMediaAssets = await Promise.all(
-                newUploadedImagesWithSortOrder.map((image) => mediaRepo.createMediaAsset(tx, image))
-            );
-            const existingGalleryData = existingImagesFromForm.map((image) => ({
-                restaurantId: id,
-                mediaId: image.mediaId,
-                sortOrder: image.sortOrder,
-            }));
-            const newGalleryData = newGalleryMediaAssets.map((image, index) => ({
-                restaurantId: id,
-                mediaId: image.id,
-                sortOrder: newUploadedImagesWithSortOrder[index].sortOrder,
-            }));
-            const updatedGalleryData = [...existingGalleryData, ...newGalleryData];
-            await restaurantRepo.replaceRestaurantGallery(tx, id, updatedGalleryData);
-            await restaurantRepo.replaceRestaurantCuisines(tx, id, payload.cuisines);
+            const updatedRestaurant = await restaurantRepo.updateRestaurant(tx, id, preparedData);
             const mediaIdsToDelete = removedGalleryImages.map((image) => image.mediaId);
             const objectKeysToDelete = removedGalleryImages.map((image) => image.media.key);
             if (uploadedMainImage) {
@@ -198,8 +198,9 @@ export async function updateRestaurant(data: IUpdateRestaurantReadyData) {
             }
             await mediaRepo.deleteMediaAsset(tx, mediaIdsToDelete);
             return {
-                id, 
-                slug: restaurant.slug,
+                id: updatedRestaurant.id,
+                slug: updatedRestaurant.slug,
+                name: updatedRestaurant.name,
                 objectKeysToDelete,
             };
         });
@@ -207,6 +208,7 @@ export async function updateRestaurant(data: IUpdateRestaurantReadyData) {
         return {
             id: result.id,
             slug: result.slug,
+            name: result.name,
         }
     } catch(error) {
         await deleteObjectsQuietly(uploadedImagesKeys);
@@ -278,3 +280,19 @@ export async function getNewlyAddedRestaurants(limit?: number) {
         };
     })
 };
+
+// Получаем список всех ресторанов из базы
+export async function getAllRestaurantsList(): Promise<IRestaurantsListItem[]> {
+    return await restaurantRepo.getAllRestaurantsList();
+}
+
+export async function getRestaurantsByName(query: string, cursor?: string): Promise<IRestaurantSearchResultDTO> {
+    const restaurants = await restaurantRepo.findRestaurantByName(query, cursor);
+    const hasNextPage = restaurants.length > 30;
+    const restaurantsToDisplay = restaurants.slice(0, 30);
+    const nextCursor = hasNextPage ? restaurantsToDisplay[restaurantsToDisplay.length-1].id : null;
+    return {
+        restaurants: restaurantsToDisplay,
+        nextCursor,
+    };
+}

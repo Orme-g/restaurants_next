@@ -20,9 +20,12 @@ interface IReviewsBlockProps {
 export const ReviewsBlock: React.FC<IReviewsBlockProps> = ({ restaurantId }) => {
     const callSnackbar = useSnackbar((state) => state.callSnackbar);
     const userId = useAuthStore((state) => state.userData?.id);
-    const { data: reviewsList, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useRestaurantReviews(restaurantId);
+    const { data: reviewsList, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useRestaurantReviews(restaurantId);
     const reviews = reviewsList?.pages.flatMap((page) => page.reviews);
     const visibleReviews = reviews?.filter((review) => review.authorId !== userId);
+    const loadNextReviews = () => {
+        fetchNextPage({throwOnError: true}).catch(() => callSnackbar({text: 'Ошибка загрузки отзывов. Попробуйте позже.', type: 'error'}));
+    };
     if (isLoading) {
         return (
             <ul className={styles['reviews-block__reviews-list']}>
@@ -31,11 +34,8 @@ export const ReviewsBlock: React.FC<IReviewsBlockProps> = ({ restaurantId }) => 
             </ul>
         )
     }
-    if (isError) {
+    if (isError && !reviewsList) {
         return <div className={styles['reviews-block__notice']}>Ошибка загрузки отзывов</div>;
-    }
-    if (isFetchNextPageError) {
-        callSnackbar({type: 'error', text: 'Ошибка загрузки отзывов. Попробуйте позже.'})
     }
 
     return (
@@ -55,7 +55,7 @@ export const ReviewsBlock: React.FC<IReviewsBlockProps> = ({ restaurantId }) => 
                 hasNextPage && 
                 <Button 
                 variant='green' 
-                onClick={() => fetchNextPage()}
+                onClick={loadNextReviews}
                 disabled={isFetchingNextPage}
                 >
                     { isFetchingNextPage ? 'Загрузка...' : 'Загрузить ещё' }

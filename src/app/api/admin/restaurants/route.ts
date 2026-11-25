@@ -1,23 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { IAddRestaurantPayload } from "@/modules/restaurants/models/restaurant.types";
-import { createRestaurant } from "@/modules/restaurants/services/restaurant.service";
+import { createRestaurant, getAllRestaurantsList } from "@/modules/restaurants/services/restaurant.service";
 import { checkAdminAccess } from "@/modules/auth/services/auth.service";
-import { optionalNumberSchema, optionalIntegerSchema } from "@/modules/restaurants/models/restaurant.validators";
+import { createRestaurantPayloadSchema, restaurantMainImageFileSchema, restaurantGalleryImageFileSchema } from "@/modules/restaurants/models/restaurant.validators";
 import { createApiError } from "@/core/error/createApiError";
-import { ZodError } from "zod";
-
-
+import { z } from "zod";
 
 export const runtime = "nodejs";
+
+export async function GET(request: NextRequest) {
+    try {
+        const token = request.cookies.get('session')?.value;
+        const access = await checkAdminAccess(token);
+        if (access.status !== 'allowed') {
+            const message = access.status === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
+            const status = access.status === 'unauthorized' ? 401 : 403;
+            const code = access.status === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
+            return createApiError({
+                code,
+                statusCode: status,
+                message,
+            })
+        }
+        const restaurantsList = await getAllRestaurantsList();
+        return NextResponse.json(restaurantsList, {
+            headers: {
+                'Cache-Control': 'no-store',
+            }
+        });
+
+    } catch (error) {
+        console.error('Get restaurants list error:', error);
+        return createApiError({
+            code: 'INTERNAL_ERROR',
+            statusCode: 500,
+            message: 'Не удалось получить список ресторанов',
+        })
+    }
+}
 
 export async function POST(request: NextRequest) {
     try {
         const token = request.cookies.get('session')?.value;
         const access = await checkAdminAccess(token);
-        if (access !== 'allowed') {
-            const message = access === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
-            const status = access === 'unauthorized' ? 401 : 403;
-            const code = access === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
+        if (access.status !== 'allowed') {
+            const message = access.status === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
+            const status = access.status === 'unauthorized' ? 401 : 403;
+            const code = access.status === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
             return createApiError({
                 code,
                 statusCode: status,
@@ -33,83 +61,78 @@ export async function POST(request: NextRequest) {
                 message: 'Не переданы данные ресторана',
             })
         }
-        const payload: IAddRestaurantPayload = JSON.parse(payloadRaw);
-
-        const validatedPayload: IAddRestaurantPayload = {
-            ...payload,
-            averageBill: optionalIntegerSchema.parse(payload.averageBill),
-            latitude: optionalNumberSchema.parse(payload.latitude),
-            longitude: optionalNumberSchema.parse(payload.longitude),
-        } 
+        const payload: unknown = JSON.parse(payloadRaw);
+        const validatedPayload = createRestaurantPayloadSchema.safeParse(payload);
+        if (!validatedPayload.success) {
+            return createApiError({
+                code: 'VALIDATION_ERROR',
+                statusCode: 400,
+                message: 'Ошибка валидации данных ресторана',
+                fieldErrors: z.flattenError(validatedPayload.error).fieldErrors,
+            })
+        }
         
-        const mainImageFile = formData.get('mainImage');
-        if (!(mainImageFile instanceof File)) {
-            return NextResponse.json(
-                {
-                    status: 'error',
-                    message: 'Не передано главное изображение',
-                },
-                {status: 400},
-            );
+        const mainImageFileRaw = formData.get('mainImage');
+        const validatedMainImageFile = restaurantMainImageFileSchema.safeParse(mainImageFileRaw);
+        if (!validatedMainImageFile.success) {
+            return createApiError({
+                code: 'VALIDATION_ERROR',
+                statusCode: 400,
+                message: validatedMainImageFile.error.issues[0].message,
+            })
+        }
+        const mainImageFile = validatedMainImageFile.data;
+        const galleryFiles: {
+            file: File, 
+            imageId: string, 
+            sortOrder: number
+        }[] = [];
+        for (const image of validatedPayload.data.gallery) {
+            const file = formData.get(`galleryFiles.${image.imageId}`);
+            const validatedFile = restaurantGalleryImageFileSchema.safeParse(file);
+            if (!validatedFile.success) {
+                return createApiError({
+                    code: 'VALIDATION_ERROR',
+                    statusCode: 400,
+                    message: `${validatedFile.error.issues[0].message}: ${image.imageId}`,
+                })
+            }
+            galleryFiles.push({
+                file: validatedFile.data,
+                imageId: image.imageId,
+                sortOrder: image.sortOrder
+            })
         }
         const mainImageBuffer = Buffer.from(await mainImageFile.arrayBuffer());
-        const galleryFiles = validatedPayload.gallery.map((image) => {
-            const file = formData.get(`galleryFiles.${image.imageId}`);
-            if (!(file instanceof File)) {
-                throw new Error(`Не найден файл галереи ${image.imageId}`);
-            }
-            return {
-                file,
-                imageId: image.imageId,
-                sortOrder: image.sortOrder,
-            };
-        });
         const galleryBuffers = await Promise.all(
-            galleryFiles.map( async (file) => ({
-                imageId: file.imageId,
-                sortOrder: file.sortOrder,
-                buffer: Buffer.from(await file.file.arrayBuffer()),
+            galleryFiles.map( async ({file, imageId, sortOrder}) => ({
+                imageId: imageId,
+                sortOrder: sortOrder,
+                buffer: Buffer.from(await file.arrayBuffer()),
             }))
         );
         const result = await createRestaurant({
-            payload: validatedPayload,
+            payload: validatedPayload.data,
             mainImage: mainImageBuffer,
             galleryImages: galleryBuffers,
         })
-
-
-        return NextResponse.json(
-            { 
-                status: 'success', 
-                message: 'Ресторан успешно создан', 
-                data: result,
-            },
+        return NextResponse.json(result,
             { status: 201 },
         );
     } catch(error) {
-        if (error instanceof ZodError) {
-            return NextResponse.json(
-                { 
-                    status: 'error',
-                    message: 'Ошибка валидации данных',
-                    errors: error.issues,
-                },
-                {
-                    status: 400
-                },
-            )
+        if (error instanceof SyntaxError) {
+            return createApiError({
+                code: 'INVALID_JSON',
+                statusCode: 400,
+                message: 'Некорректный JSON в данных ресторана'
+            })
         }
-        if (error instanceof Error) {
-            return NextResponse.json(
-                { status: 'error', message: error.message }, 
-                { status: 500 },
-            );
-        }
-        return NextResponse.json({
-            status: 'error',
-            message: 'Не удалось создать ресторан',
-        }, 
-        {status: 500});
+        console.error('Create restaurant error:', error);
+        return createApiError({
+            code: 'INTERNAL_ERROR',
+            statusCode: 500,
+            message: 'Ошибка создания ресторана'
+        })
     }
 };
 

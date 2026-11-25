@@ -28,7 +28,6 @@ export const Snackbar = () => {
             role="status">
             <button 
             className={styles['snackbar__close']} 
-            onClick={hideSnackbar}
             type="button"
             aria-label="Закрыть уведомление"
             >

@@ -2,16 +2,26 @@
 @use "mixins" as *;
 
 
-.hero {
+.intro {
+    position: relative;
     height: 100vh;
     width: 100%;
     background: url("/images/background/Kazan_sketch.webp") fixed no-repeat;
     background-size: 100% auto;
     background-position: center bottom;
-    &__search-bar {
-        width: 50%;
-        margin: 0 auto;
-    }
+	&__search-bar {
+		width: 50%;
+		position: absolute;
+		top: 30%;
+		left: 50%;
+		transform: translateX(-50%);
+		@include vp-940 {
+			width: 70%;
+		}
+		@include vp-575 {
+			width: calc(100% - 32px);
+		}
+	}
 }
 .last-added-restaurants {
     margin: 70px auto;

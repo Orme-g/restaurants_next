@@ -55,10 +55,18 @@ export const AddReview: React.FC<IAddReview> = ({restaurantId}) => {
         )
     }
     if (myReview) {
+        const myReviewStatus = myReview.status;
+        const moderationComment = myReview.moderationComment ?? 'Отзыв отклонён из-за нарушения правил сервиса.';
         return (
             <div className={styles['add-review']}>
                 <div className={styles["add-review__notice"]}>Вы уже оставили отзыв к этому ресторану:</div>
                 <ReviewCard data={myReview} restaurantId={restaurantId} />
+                {myReviewStatus === 'REJECTED' && 
+                <div className={styles["add-review__moderation"]}>
+                    <p className={styles["add-review__moderation-title"]}>Отзыв возвращен модератором:</p>
+                    <p className={styles["add-review__moderation-text"]}>{moderationComment}</p>
+                </div>
+                }
             </div>
         )
     }

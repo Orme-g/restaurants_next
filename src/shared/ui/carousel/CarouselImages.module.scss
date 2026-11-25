@@ -2,24 +2,57 @@
 @use "variables" as *;
 
 .carousel-images {
-  position: relative;
-  &__btn-prev, &__btn-next {
-    z-index: 3;
-    position: absolute;
-    top: 50%;
-  }
-  &__btn-prev {
-    transform: translateY(-50%) rotate(180deg);
-    left: -30px;
-    @include vp-575 {
-      left: -15px;
+    position: relative;
+    &__main {
+        border-radius: 10px;
+        margin-bottom: 5px;
     }
-  }
-  &__btn-next {
-    right: -30px;
-    transform: translateY(-50%);
-    @include vp-575 {
-      right: -15px;
+    &__thumbs {
+        border-radius: 10px;
+        :global(.swiper-slide-thumb-active) {
+            opacity: 1;
+        }
     }
-  }
+    &__thumb-slide, &__main-slide {
+        background-color: inherit;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        aspect-ratio: 16 / 9;
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+    &__thumb-slide {
+        cursor: pointer;
+        opacity: 0.4;
+        width: calc((100% - 15px ) / 4);
+        margin-right: 5px;
+        height: auto;
+    }
+    &__btn-prev, &__btn-next {
+        z-index: 3;
+        position: absolute;
+        top: 50%;
+    }
+    &__btn-prev {
+        transform: translateY(-50%) rotate(180deg);
+        left: -30px;
+        @include vp-575 {
+            left: -15px;
+        }
+    }
+    &__btn-next {
+        right: -30px;
+        transform: translateY(-50%);
+        @include vp-575 {
+            right: -15px;
+        }
+    }
 }

@@ -1,0 +1,1 @@
+export type TAdminAccessResult = {status: 'unauthorized'} | { status: 'forbidden' } | { status: 'allowed'; userId: string };

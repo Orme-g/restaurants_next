@@ -5,6 +5,7 @@ import * as userService from '../../users/services/user.service'
 import * as authRepo from '../repositories/auth.repo';
 import { generateSessionToken, hashSessionToken } from "../lib/session-token";
 import type { TLoginData, TRegisterData } from "../models/auth.validators";
+import type { TAdminAccessResult } from "../models/auth.types";
 import bcrypt from 'bcrypt';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,7 +30,7 @@ export async function createUserSession(userId: string) {
     };
 }
 
-export async function validateSessionToken(token: string) {
+export async function validateSessionToken(token: string){
     const tokenHash = hashSessionToken(token);
     const session = await authRepo.getSessionByTokenHash(tokenHash);
     if (!session) {
@@ -62,24 +63,24 @@ export async function validateSessionToken(token: string) {
 
 }
 
-export async function checkAdminAccess(token?: string) {
+export async function checkAdminAccess(token?: string): Promise<TAdminAccessResult> {
     if (!token) {
-        return 'unauthorized';
+        return {status: 'unauthorized'};
     }
 
     const userId = await validateSessionToken(token);
 
     if (!userId) {
-        return 'unauthorized';
+        return {status: 'unauthorized'};
     }
 
     const user = await userService.getAuthUserById(userId);
 
     if (!user || user.role !== 'ADMIN') {
-        return 'forbidden';
+        return {status: 'forbidden'};
     }
 
-    return 'allowed';
+    return { status: 'allowed', userId };
 }
 
 export async function invalidateSession(token: string) {

@@ -1,8 +1,7 @@
-import { ICreateGalleryImageDTO } from "./restaurant.dto";
 import type { OutputData } from "@editorjs/editorjs";
 import type { TSingleImageUploaderRemoteItem } from "@/shared/ui/single-image-uploader/SingleImageUploader";
 import type { TImagesUploaderRemoteItem } from "@/shared/ui/images-uploader/ImagesUploader";
-import type { TUpdateMainImageDTO, TUpdateGalleryImageDTO } from "./restaurant.dto";
+import type { TAddRestaurantFormData, TCreateRestaurantPayloadSchema, TUpdateRestaurantPayloadSchema } from './restaurant.validators';
 import { Prisma } from "@/generated/prisma";
 import type { Cuisine } from "@/generated/prisma";
 
@@ -34,6 +33,7 @@ export interface IRestaurantSearchResult {
     id: string;
     slug: string;
     name: string;
+    address: string;
 }
 
 export interface IRestaurantCardContent {
@@ -53,21 +53,7 @@ export interface IRestaurantTabsData {
     longitude: number | null;
 }
 
-export interface IAddRestaurantFormData {
-    name: string;
-    shortDescription: string;
-    address: string;
-    averageBill?: number;
-    phone?: string;
-    city: string;
-    latitude?: number;
-    longitude?: number;
-    cuisines: string[];
-    workingHours: IRestaurantScheduleItem[];
-    menus: IRestaurantMenuItem[];
-}
-
-export interface IEditRestaurantFormData extends IAddRestaurantFormData {
+export interface IEditRestaurantFormData extends TAddRestaurantFormData {
     id: string;
     slug: string;
     description: OutputData | undefined;
@@ -76,30 +62,29 @@ export interface IEditRestaurantFormData extends IAddRestaurantFormData {
 }
 
 
-export interface ICreateRestaurantPayload extends Omit<IAddRestaurantPayload, "description" | "workingHours" | "menus"> {
+export interface ICreateRestaurantPayload extends Omit<TCreateRestaurantPayloadSchema, "description" | "workingHours" | "menus" | "cuisines" | "gallery"> {
     id: string;
     slug: string;
     description: Prisma.InputJsonValue;
     workingHours: Prisma.InputJsonValue;
     menus: Prisma.InputJsonValue;
     mainImageId: string;
-}
-
-export interface IAddRestaurantPayload extends IAddRestaurantFormData {
-    description: OutputData;
-    gallery: ICreateGalleryImageDTO[];
-}
-
-
-export interface IEditRestaurantPayload extends IAddRestaurantFormData {
-    description: OutputData;
-    mainImage: TUpdateMainImageDTO;
-    gallery: TUpdateGalleryImageDTO[];
+    images: {
+        create: {
+            mediaId: string;
+            sortOrder: number;
+        }[],
+    };
+    cuisines: {
+        create: {
+            cuisineId: string,
+        }[],
+    };
 }
 
 export interface IUpdateRestaurantReadyData {
     id: string;
-    payload: IEditRestaurantPayload;
+    payload: TUpdateRestaurantPayloadSchema;
     mainImage?: Buffer;
     galleryImages: {
         imageId: string;
@@ -121,6 +106,19 @@ export interface IUpdateRestaurantRepositoryData {
     latitude: number | null;
     longitude: number | null;
     mainImageId?: string;
+    images: {
+        deleteMany: Record<string, never>;
+        create: {
+            mediaId: string;
+            sortOrder: number;
+        }[];
+    }
+    cuisines: {
+        deleteMany: Record<string, never>;
+        create: {
+            cuisineId: string;
+        }[];
+    };
 }
 
 export type TCuisineOption = Pick<Cuisine, "id" | "name">

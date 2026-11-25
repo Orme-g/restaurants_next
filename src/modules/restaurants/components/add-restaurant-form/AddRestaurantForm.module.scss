@@ -2,11 +2,6 @@
 @use "variables" as *;
 
 .add-restaurant-form {
-    &__title {
-        font-weight: 300;
-        margin-bottom: 30px;
-        @include h2-title;
-    }
     &__inputs-wrapper {
         display: flex;
         flex-direction: column;
@@ -15,7 +10,7 @@
         margin-bottom: 50px;
     }
     &__select {
-        max-width: 300px;
+        max-width: 400px;
     }
     &__uploader-wrapper {
         max-width: 700px;

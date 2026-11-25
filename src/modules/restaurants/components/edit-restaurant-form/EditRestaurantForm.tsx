@@ -2,9 +2,10 @@
 import React, {useState} from "react";
 
 import { SubmitHandler, useForm, Controller } from "react-hook-form";
-import { updateRestaurant } from "../../api";
+import { useUpdateRestaurant } from "../../api/useRestaurants";
 
 // UI
+import { ButtonLink } from "@/shared/ui/buttons/button/ButtonLink";
 import { CustomInput } from "@/shared/ui/custom-input/CustomInput";
 import { CustomTextarea } from "@/shared/ui/custom-textarea/CustomTextarea";
 import { CustomSelect } from "@/shared/ui/custom-select/CustomSelect";
@@ -17,12 +18,14 @@ import { ContentEditor } from "@/widgets/content-editor";
 import { useSnackbar } from "@/shared/store/snackbar.store";
 
 // Helpers
-import { validateWorkingHours } from "../../lib/validateWorkingHours";
-import { ValidateMenus } from "../../lib/validateMenus";
+import { restaurantFormSchema } from "../../models/restaurant.validators";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { flattenErrors } from "@/shared/lib/flattenErrors";
+import { AppClientError } from "@/core/error/appClientError";
 
 // Types
-import type { IAddRestaurantFormData, IEditRestaurantFormData, TCuisineOption } from "../../models/restaurant.types";
-import type { IEditRestaurantPayload } from "../../models/restaurant.types";
+import type { IEditRestaurantFormData, TCuisineOption } from "../../models/restaurant.types";
+import type { TAddRestaurantFormData, TUpdateRestaurantPayloadSchema } from "../../models/restaurant.validators";
 import type { TContentEditorApi } from "@/widgets/content-editor/ui/ContentEditor";
 import type { TSingleImageUploaderItem } from "@/shared/ui/single-image-uploader/SingleImageUploader";
 import type { TImagesUploaderItem } from "@/shared/ui/images-uploader/ImagesUploader";
@@ -59,13 +62,14 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
     const [galleryError, setGalleryError] = useState<string>();
     const cuisineOptions = cuisines.map((cuisine) => ({label: cuisine.name, value: cuisine.id}));
     const callSnackbar = useSnackbar((state) => state.callSnackbar);
+    const {mutateAsync: updateRestaurant, isPending, isSuccess, data: updatedRestaurant} = useUpdateRestaurant(id);
     const {
         register,
         handleSubmit,
-        reset,
         control,
         formState: { errors, isSubmitting },
-    } = useForm<IAddRestaurantFormData>({
+    } = useForm({
+        resolver: zodResolver(restaurantFormSchema),
         defaultValues: {
             name: name,
             shortDescription: shortDescription,
@@ -92,7 +96,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
             setGalleryError(undefined);
         }
     };
-    const onSubmit: SubmitHandler<IAddRestaurantFormData> = async (data) => {
+    const onSubmit: SubmitHandler<TAddRestaurantFormData> = async (data) => {
         const isMainImageSet = restaurantImage;
         let hasErrors = false;
         if (!isMainImageSet) {
@@ -109,7 +113,8 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
         if (sizeExceeded) {
             hasErrors = true;
         }
-        const description = await contentEditorApi?.save();
+        const description = await contentEditorApi?.save()
+            .catch(() => callSnackbar({type: 'error', text: 'Ошибка сохранения поля с описанием ресторана'}));
         if (!description?.blocks.length) {
             setEditorErrors(['Добавьте описание ресторана']);
             hasErrors = true;
@@ -120,9 +125,9 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
             return;
         }
         const formData = new FormData();
-        const payload: IEditRestaurantPayload = {
+        const payload: TUpdateRestaurantPayloadSchema = {
             ...data, 
-            description,
+            description: {...description},
             mainImage: restaurantImage.kind === 'remote' ? { kind: 'remote', mediaId: restaurantImage.mediaId!, } : { kind: 'local' },
             gallery: galleryImages.map((image) => {
                 if (image.kind === 'remote') {
@@ -148,51 +153,43 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                 formData.append(`galleryFiles.${image.id}`, image.file);
             }
         });
-        const response = await updateRestaurant(formData, id);
-        if (response.status === 'success') {
-            reset({
-                name: '',
-                shortDescription: '',
-                address: '',
-                averageBill: undefined,
-                phone: '',
-                city: '',
-                latitude: undefined,
-                longitude: undefined,
-                cuisines: [],
-                workingHours: [],
-                menus: [],
-            });
-            await contentEditorApi?.clear();
-            setRestaurantImage(null);
-            setGalleryImages([]);
-            callSnackbar({type: 'success', text: response.message});
-        } else {
-            callSnackbar({type: 'error', text: response.message});
-        }
+        await updateRestaurant(formData)
+            .then(() => {
+                callSnackbar({type: 'success', text: 'Данные ресторана обновлены'})
+            })
+            .catch((error) => {
+                if (error instanceof AppClientError) {
+                    callSnackbar({type: 'error', text: error.message});
+                } else {
+                    callSnackbar({type: 'error', text: 'Ошибка редактирования ресторана'})
+                }
+            })
+    }
+    if (isSuccess && updatedRestaurant) {
+        const {slug, name} = updatedRestaurant;
+        return (
+            <div className={styles['edit-restaurant-form__success']}>
+                <h2 className={styles["edit-restaurant-form__title"]}>Ресторан <span>{name}</span> успешно обновлён</h2>
+                <ButtonLink href={`/restaurants/${slug}`}>
+                    Посмотреть изменения
+                </ButtonLink>
+            </div>
+        )
     }
     return (
             <form className={styles["edit-restaurant-form"]} onSubmit={handleSubmit(onSubmit)}>
-                <h2 className={styles["edit-restaurant-form__title"]}>Редактирование ресторана {name}</h2>
+                <h2 className={styles["edit-restaurant-form__title"]}>Редактирование ресторана: <span>{name}</span></h2>
                 <div className={styles["edit-restaurant-form__inputs-wrapper"]}>
                     <CustomInput 
                         label={"Название *"} 
                         placeholder={"Название ресторана..."} 
-                        {...register("name", {
-                            required: "Введите название ресторана",
-                            minLength: {
-                                value: 2,
-                                message: "Название должно быть не короче 2 символов",
-                            },
-                        })}
+                        {...register("name")}
                         error={errors.name?.message}
                     />
                     <CustomInput 
                         label={"Адрес *"} 
                         placeholder={"Адрес ресторана..."} 
-                        {...register("address", {
-                            required: "Введите адрес ресторана",
-                        })}
+                        {...register("address")}
                         error={errors.address?.message}
                     />
                     <CustomInput 
@@ -201,25 +198,19 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                         min={0}
                         placeholder={"Средний чек..."} 
                         {...register("averageBill", {
-                            min: {
-                                value: 0,
-                                message: "Средний чек не может быть отрицательным",
-                            },
+                            setValueAs: (value) => value === '' ? undefined : Number(value),
                         })}
                         error={errors.averageBill?.message}
                     />
                     <Controller
                         name="workingHours"
                         control={control}
-                        rules={{
-                            validate: validateWorkingHours,
-                        }}
                         render={({field}) => (
                             <AddWorkingHours 
                             label="Расписание работы:" 
-                            value={field.value}
+                            value={field.value ?? []}
                             onChange={field.onChange}
-                            error={errors.workingHours?.message}
+                            error={flattenErrors(errors.workingHours).join('. ') || undefined}
                             />
                         )}
 
@@ -227,15 +218,12 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                     <Controller 
                         name="menus"
                         control={control}
-                        rules={{
-                            validate: ValidateMenus,
-                        }}
                         render={({field}) => (
                             <AddRestaurantMenu
                             label="Меню ресторана:"
-                            value={field.value}
+                            value={field.value ?? []}
                             onChange={field.onChange}
-                            error={errors.menus?.message}
+                            error={flattenErrors(errors.menus).join('. ') || undefined}
                             />
                         )}
                     />
@@ -244,10 +232,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                         type="tel"
                         placeholder={"Номер телефона..."} 
                         {...register("phone", {
-                            minLength: {
-                                value: 5,
-                                message: "Телефон слишком короткий",
-                            },
+                            setValueAs: (value) => value.trim() === '' ? undefined : value.trim(),
                         })}
                         error={errors.phone?.message}
                     />
@@ -256,18 +241,11 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                         placeholder={"Введите краткое описание. Оно будет выводиться в карточках ресторана."}
                         rows={4}
                         error={errors.shortDescription?.message}
-                        {...register("shortDescription", {
-                            required: "Добавьте короткое описание",
-                            minLength: {
-                                value: 10,
-                                message: "Описание должно быть не короче 10 символов",
-                            },
-                        })}
+                        {...register("shortDescription")}
                     />
                     <Controller 
                     name="cuisines"
                     control={control}
-                    rules={{required: "Выберите кухню"}}
                     render={({field}) => (
                         <CustomSelect
                             className={styles["edit-restaurant-form__select"]}
@@ -284,7 +262,6 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                     <Controller 
                     name="city"
                     control={control}
-                    rules={{required: "Выберите город"}}
                     render={(({field}) => (
                         <CustomSelect 
                             className={styles["edit-restaurant-form__select"]}
@@ -300,14 +277,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                     label={"Широта для карты"}
                     type="number"
                     {...register("latitude", {
-                        min: {
-                            value: -90,
-                            message: 'Широта должна быть в пределах от -90 до 90',
-                        },
-                        max: {
-                            value: 90,
-                            message: 'Широта должна быть в пределах от -90 до 90'    ,                    
-                        },
+                        setValueAs: (value) => value === '' ? undefined : Number(value),
                     })} 
                     error={errors.latitude?.message}
                     />
@@ -315,14 +285,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                     label={"Долгота для карты"}
                     type="number"
                     {...register("longitude", {
-                        min: {
-                            value: -180,
-                            message: 'Долгота должна быть в пределах от -180 до 180',
-                        },
-                        max: {
-                            value: 180,
-                            message: 'Долгота должна быть в пределах от -180 до 180'    ,                    
-                        },
+                        setValueAs: (value) => value === '' ? undefined : Number(value),
                     })} 
                     error={errors.longitude?.message}
                     />
@@ -338,7 +301,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                     <div className={styles["edit-restaurant-form__uploader-wrapper"]}>
                         <ImagesUploader 
                         value={galleryImages}
-                        maxFiles={12} 
+                        maxFiles={20} 
                         label="Фотографии для галереи*" 
                         maxSize={10} 
                         onChange={handleGalleryChange}
@@ -346,7 +309,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                         />
                     </div>
                 </div>
-                <Button disabled={isSubmitting} variant="green" type="submit">Обновить ресторан</Button>
+                <Button disabled={isSubmitting || isPending} variant="green" type="submit">Обновить ресторан</Button>
         </form>
     )
 };

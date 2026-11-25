@@ -3,6 +3,19 @@ import { prisma } from "@/core/db/prisma";
 import { Prisma } from "@/generated/prisma";
 import type { ICreateRestaurantPayload, IUpdateRestaurantRepositoryData } from "@/modules/restaurants/models/restaurant.types";
 
+export async function getAllRestaurantsList() {
+    return await prisma.restaurant.findMany({
+        select: {
+            id: true,
+            name: true,
+            address: true,
+        },
+        orderBy: {
+            name: 'asc',
+        },
+    })
+}
+
 export async function getRestaurantById(id: string) {
     return await prisma.restaurant.findUnique({
         where: { 
@@ -109,41 +122,14 @@ export async function createRestaurant(
             latitude: data.latitude,
             longitude: data.longitude,
             mainImageId: data.mainImageId,
+            images: data.images,
+            cuisines: data.cuisines,
+        },
+        select: {
+            id: true,
+            slug: true,
+            name: true,
         }
-    })
-};
-
-interface IGalleryImageData {
-    restaurantId: string;
-    mediaId: string;
-    sortOrder: number;
-};
-
-export async function createRestaurantGallery(
-    tx: Prisma.TransactionClient,
-    data: IGalleryImageData[]
-) {
-    if (data.length === 0) {
-        return;
-    }
-    return tx.restaurantImage.createMany({
-        data,
-    })
-};
-
-export async function createRestaurantCuisines(
-    tx: Prisma.TransactionClient,
-    restaurantId: string,
-    cuisinesIds: string[],
-) {
-    if (cuisinesIds.length === 0) {
-        return;
-    }
-    return tx.restaurantCuisine.createMany({
-        data: cuisinesIds.map((cuisineId) => ({
-            restaurantId, 
-            cuisineId,
-        })),
     })
 };
 
@@ -169,42 +155,56 @@ export async function updateRestaurant(
             latitude: data.latitude,
             longitude: data.longitude,
             mainImageId: data.mainImageId,
+            images: data.images,
+            cuisines: data.cuisines,
         },
     });
 }
 
-export async function replaceRestaurantGallery(
+export async function updateRestaurantRating(
     tx: Prisma.TransactionClient,
     restaurantId: string,
-    data: IGalleryImageData[],
+    averageRating: number,
+    ratingCount: number,
 ) {
-    await tx.restaurantImage.deleteMany({
+    return tx.restaurant.update({
         where: {
-            restaurantId,
+            id: restaurantId,
+        },
+        data: {
+            averageRating, 
+            ratingCount,
+        },
+        select: {
+            id: true,
+            slug: true,
+            averageRating: true,
+            ratingCount: true,
         },
     });
-    if (data.length === 0) {
-        return;
-    }
-    return tx.restaurantImage.createMany({
-        data,
-    })
 }
 
-export async function replaceRestaurantCuisines(
-    tx: Prisma.TransactionClient,
-    restaurantId: string,
-    cuisinesIds: string[],
-) {
-    await tx.restaurantCuisine.deleteMany({
-        where: {
-            restaurantId,
+export async function findRestaurantByName(query: string, cursor?: string) {
+    const search = query.replace(/[\\%_]/g, '\\$&');
+    return prisma.restaurant.findMany({
+        where:{
+            name: {
+                contains: search,
+                mode: 'insensitive',
+            },
         },
-    });
-    return await tx.restaurantCuisine.createMany({
-        data: cuisinesIds.map((cuisineId) => ({
-            restaurantId,
-            cuisineId,
-        })),
+        orderBy: [
+            { name: 'asc' },
+            { id: 'asc' },
+        ],
+        cursor: cursor ? { id: cursor } : undefined,
+        skip: cursor ? 1 : 0,
+        take: 31,
+        select: {
+            id: true,
+            name: true,
+            slug: true,
+            address: true,
+        },
     });
 }

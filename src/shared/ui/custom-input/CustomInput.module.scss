@@ -4,6 +4,16 @@
 .custom-input {
     display: flex;
     flex-direction: column;
+    &--primary {
+        .custom-input__wrapper {
+            background-color: $color-white-smoke;
+        }
+    }
+    &--white {
+        .custom-input__wrapper {
+            background-color: #ffffff;
+        }
+    }
     &.is-error {
         .custom-input__wrapper {
             margin-bottom: 5px;
@@ -20,10 +30,10 @@
         align-items: center;
         border: 1px solid $color-white-smoke;
         border-radius: 8px;
-        // padding: 10px 20px;
-        // height: 50px;
         transition: border-color $trans-default;
-        background-color: $color-white-smoke;
+        &:focus-within {
+            border-color: $green-color;
+        }
     }
     &__input {
         width: 100%;

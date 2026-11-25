@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { CustomInput } from '@/shared/ui/custom-input/CustomInput';
 import { IconClose } from '@/shared/icons/IconClose';
@@ -52,6 +53,7 @@ export const AddWorkingHours: React.FC<IAddWorkingHours> = ({label, value, onCha
                         className={styles['add-working-hours__input-from']}
                         onChange={(event) => updateRow(index, 'from', event.target.value)}
                         type='time'
+                        step={60}
                         />
                         <CustomInput
                         name={`to-${index}`}
@@ -60,6 +62,7 @@ export const AddWorkingHours: React.FC<IAddWorkingHours> = ({label, value, onCha
                         className={styles['add-working-hours__input-to']}
                         onChange={(event) => updateRow(index, 'to', event.target.value)}
                         type='time'
+                        step={60}
                         />
                     </div>
                     <button 

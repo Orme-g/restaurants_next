@@ -43,3 +43,5 @@ next-env.d.ts
 #Custom files
 IMPORTANT.md
 /src/generated/prisma
+AGENTS.md
+docs/

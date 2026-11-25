@@ -304,6 +304,7 @@ export const ImagesUploader: React.FC<TImagesUploaderProps> = ({
 
             {orderedItems.length > 0 ? (
                 <DndContext
+                    id={`${inputId}-dnd`}
                     sensors={sensors}
                     collisionDetection={closestCenter}
                     onDragEnd={handleDragEnd}

@@ -6,6 +6,9 @@
         font-weight: 300;
         margin-bottom: 30px;
         @include h2-title;
+        span {
+            font-weight: 500;
+        }
     }
     &__inputs-wrapper {
         display: flex;

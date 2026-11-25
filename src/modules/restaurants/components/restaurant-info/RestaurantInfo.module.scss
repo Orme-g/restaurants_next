@@ -18,9 +18,13 @@
         position: absolute;
         top: 20px;
         right: 20px;
+        @include vp-940 {
+            display: none;
+        }
     }
     &__rating {
         font-size: 1.7rem;
+        margin-bottom: 20px;
         @include vp-940 {
             // margin-bottom: 30px;
             display: none;
@@ -44,7 +48,8 @@
         display: flex;
         flex-direction: column;
         height: 100%;
-        justify-content: space-evenly;
+        // justify-content: space-evenly;
+        gap: 30px;
         @include vp-940 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);

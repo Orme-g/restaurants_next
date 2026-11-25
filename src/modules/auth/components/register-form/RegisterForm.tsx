@@ -28,7 +28,7 @@ export const RegisterForm = () => {
         reset,
         handleSubmit,
         formState: { errors },
-    } = useForm<TRegisterData>({
+    } = useForm({
         resolver: zodResolver(registerDataSchema),
         defaultValues: {
             username: "",

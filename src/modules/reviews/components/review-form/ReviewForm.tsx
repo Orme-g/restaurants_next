@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TReviewFormData, reviewFormSchema } from "../../models/review.validators";
 import { usePostRestaurantReview, useUpdateRestaurantReview } from "../../api/useReviews";
 import { useSnackbar } from "@/shared/store/snackbar.store";
+import { useRouter } from "next/navigation";
 
 // UI
 import { Button } from "@/shared/ui/buttons/button/Button";
@@ -24,6 +25,7 @@ interface IReviewForm {
     isEditing?: boolean;
 }
 export const ReviewForm: React.FC<IReviewForm> = ({restaurantId, displayHandler, initialData, isEditing}) => {
+    const router = useRouter();
     const { mutateAsync: postReview, isPending: isCreating } = usePostRestaurantReview(restaurantId);
     const { mutateAsync: updateReview, isPending: isUpdating } = useUpdateRestaurantReview(restaurantId)
 
@@ -46,7 +48,8 @@ export const ReviewForm: React.FC<IReviewForm> = ({restaurantId, displayHandler,
             updateReview(data)
             .then(() => {
                 displayHandler();
-                callSnackbar({type: 'success', text: 'Изменения отправлены на модерацию'})
+                callSnackbar({type: 'success', text: 'Изменения отправлены на модерацию'});
+                router.refresh();
             })
             .catch((error) => {
                 let message;

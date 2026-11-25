@@ -13,7 +13,7 @@ datasource db {
 }
 
 model Restaurant {
-  id               String                   @id @default(uuid()) @db.Uuid
+  id               String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   slug             String                   @unique
   name             String
   shortDescription String                   @map("short_description")
@@ -34,6 +34,7 @@ model Restaurant {
   latitude         Float?
   longitude        Float?
   favoritedBy      UserFavoriteRestaurant[]
+  articles         ArticleRestaurant[]
   createdAt        DateTime                 @default(now()) @map("created_at")
   updatedAt        DateTime                 @updatedAt @map("updated_at")
 
@@ -41,7 +42,7 @@ model Restaurant {
 }
 
 model Cuisine {
-  id          String              @id @default(uuid()) @db.Uuid
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name        String              @unique
   slug        String              @unique
   restaurants RestaurantCuisine[]
@@ -62,7 +63,7 @@ model RestaurantCuisine {
 }
 
 model MediaAsset {
-  id        String @id @default(uuid()) @db.Uuid
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   bucket    String
   key       String
   mimeType  String @map("mime_type")
@@ -76,13 +77,15 @@ model MediaAsset {
   restaurantMainImage Restaurant[]      @relation("RestaurantMainImage")
   restaurantImages    RestaurantImage[]
   userAvatars         User[]            @relation("UserAvatar")
+  articleMainImage    Article[]         @relation("ArticleMainImage")
+  articleImages       ArticleImage[]
 
   @@unique([bucket, key])
   @@map("media_assets")
 }
 
 model RestaurantImage {
-  id String @id @default(uuid()) @db.Uuid
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
 
   restaurantId String @map("restaurant_id") @db.Uuid
   mediaId      String @map("media_id") @db.Uuid
@@ -104,7 +107,7 @@ enum UserRole {
 }
 
 model User {
-  id                  String                   @id @default(uuid()) @db.Uuid
+  id                  String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   username            String                   @unique
   email               String                   @unique
   name                String
@@ -116,6 +119,7 @@ model User {
   reviews             Review[]
   sessions            Session[]
   favoriteRestaurants UserFavoriteRestaurant[]
+  articles            Article[]
   createdAt           DateTime                 @default(now()) @map("created_at")
   updatedAt           DateTime                 @updatedAt @map("updated_at")
 
@@ -141,25 +145,26 @@ enum ReviewStatus {
 }
 
 model Review {
-  id           String       @id @default(uuid()) @db.Uuid
-  restaurantId String       @map("restaurant_id") @db.Uuid
-  authorId     String?      @map("author_id") @db.Uuid
-  positiveText String       @map("positive_text")
-  negativeText String       @map("negative_text")
-  rating       Float
-  status       ReviewStatus @default(PENDING)
-  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  author       User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  createdAt    DateTime     @default(now()) @map("created_at")
-  updatedAt    DateTime     @updatedAt @map("updated_at")
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restaurantId      String       @map("restaurant_id") @db.Uuid
+  authorId          String?      @map("author_id") @db.Uuid
+  positiveText      String       @map("positive_text")
+  negativeText      String       @map("negative_text")
+  rating            Float
+  status            ReviewStatus @default(PENDING)
+  moderationComment String?
+  restaurant        Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  author            User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
 
   @@unique([authorId, restaurantId])
-  @@index([restaurantId, status, createdAt])
+  @@index([restaurantId, status, updatedAt, id])
   @@map("reviews")
 }
 
 model Session {
-  id         String   @id @default(uuid()) @db.Uuid
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tokenHash  String   @unique @map("token_hash")
   userId     String   @map("user_id") @db.Uuid
   expiresAt  DateTime @map("expires_at")
@@ -171,4 +176,84 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+enum ArticleTypes {
+  RESTAURANT_REVIEW
+  EVENT
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Article {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String
+  slug             String?             @unique
+  shortDescription String              @default("") @map("short_description")
+  content          Json                @default("{\"blocks\":[]}")
+  type             ArticleTypes?
+  status           ArticleStatus       @default(DRAFT)
+  authorId         String              @map("author_id") @db.Uuid
+  author           User                @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  mainImageId      String?             @map("main_image_id") @db.Uuid
+  mainImage        MediaAsset?         @relation("ArticleMainImage", fields: [mainImageId], references: [id], onDelete: Restrict)
+  images           ArticleImage[]
+  topics           ArticleTopic[]
+  restaurants      ArticleRestaurant[]
+
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, publishedAt, id])
+  @@index([type, status, publishedAt, id])
+  @@map("articles")
+}
+
+model Topic {
+  id       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String         @unique
+  slug     String         @unique
+  articles ArticleTopic[]
+
+  @@map("topics")
+}
+
+model ArticleTopic {
+  articleId String @map("article_id") @db.Uuid
+  topicId   String @map("topic_id") @db.Uuid
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  topic   Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, topicId])
+  @@index([topicId])
+  @@map("article_topics")
+}
+
+model ArticleRestaurant {
+  articleId    String @map("article_id") @db.Uuid
+  restaurantId String @map("restaurant_id") @db.Uuid
+
+  article    Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, restaurantId])
+  @@index([restaurantId])
+  @@map("article_restaurants")
+}
+
+model ArticleImage {
+  articleId String @map("article_id") @db.Uuid
+  mediaId   String @map("media_id") @db.Uuid
+
+  article Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  media   MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, mediaId])
+  @@index([mediaId])
+  @@map("article_media")
 }

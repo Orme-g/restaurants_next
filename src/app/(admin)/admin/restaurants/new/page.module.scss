@@ -2,5 +2,13 @@
 @use "variables" as *;
 
 .add-restaurant-page {
-    margin: 30px 50px 70px 50px;
+    // margin: 30px 50px 70px 50px;
+    &__title {
+        font-weight: 300;
+        margin-bottom: 30px;
+        @include h2-title;
+        span {
+            font-weight: 500;
+        }
+    }
 }

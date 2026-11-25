@@ -8,6 +8,23 @@
         color: $primary-text;
         margin: 40px 0;
     }
+    &__moderation {
+        margin-top: 10px;
+        padding: 20px;
+        border-radius: 6px;
+        overflow: hidden;
+        border-left: 3px solid #ec6e6e;
+        background-color: #fae5e5;
+    }
+    &__moderation-title {
+        font-size: 1rem;
+        font-weight: 400;
+        margin-bottom: 10px;
+    }
+    &__moderation-text {
+        font-size: 1rem;
+        font-weight: 300;
+    }
     &__skeletons {
         display: flex;
         flex-direction: column;

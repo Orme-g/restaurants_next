@@ -19,7 +19,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 statusCode: 400,
             })
         }
-        const cursor = request.nextUrl.searchParams.get('cursor') ?? undefined;
+        const rawCursor = request.nextUrl.searchParams.get('cursor');
+        let cursor: unknown = undefined;
+        if (rawCursor !== null) {
+            try {
+                cursor = JSON.parse(rawCursor);
+            } catch {
+                return createApiError({
+                    code: 'VALIDATION_ERROR',
+                    statusCode: 400,
+                    message: 'Некорректный формат курсора',
+                });
+            }
+        }
         const validatedCursor = reviewCursorSchema.safeParse(cursor);
         if (!validatedCursor.success) {
             return createApiError({

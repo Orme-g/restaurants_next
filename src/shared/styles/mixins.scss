@@ -48,6 +48,7 @@
 	margin-bottom: 6px;
 	font-weight: 300;
 	transition: color $trans-default;
+	white-space: pre-line;
 }
 @mixin inputError {
 	font-size: 14px;
