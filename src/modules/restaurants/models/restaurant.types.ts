@@ -1,4 +1,4 @@
-import type { OutputData } from "@editorjs/editorjs";
+import type { TEditorContent } from "@/shared/models/editor.validators";
 import type { TSingleImageUploaderRemoteItem } from "@/shared/ui/single-image-uploader/SingleImageUploader";
 import type { TImagesUploaderRemoteItem } from "@/shared/ui/images-uploader/ImagesUploader";
 import type { TAddRestaurantFormData, TCreateRestaurantPayloadSchema, TUpdateRestaurantPayloadSchema } from './restaurant.validators';
@@ -47,7 +47,7 @@ export interface IRestaurantTabsData {
     id: string;
     name: string;
     address: string;
-    description: OutputData | null;
+    description: TEditorContent | null;
     menus: IRestaurantMenuItem[];
     latitude: number | null;
     longitude: number | null;
@@ -56,7 +56,7 @@ export interface IRestaurantTabsData {
 export interface IEditRestaurantFormData extends TAddRestaurantFormData {
     id: string;
     slug: string;
-    description: OutputData | undefined;
+    description: TEditorContent | undefined;
     mainImage: TSingleImageUploaderRemoteItem;
     images: TImagesUploaderRemoteItem[];
 }

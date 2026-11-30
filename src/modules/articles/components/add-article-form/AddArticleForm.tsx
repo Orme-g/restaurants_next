@@ -5,6 +5,8 @@ import React, {useState} from "react";
 // Hooks
 import { useForm, Controller, SubmitHandler } from "react-hook-form";
 import { useSnackbar } from "@/shared/store/snackbar.store";
+import { useCreateArticle } from "../../api/useArticles";
+import { useRouter } from "next/navigation";
 
 // UI
 import { CustomInput } from "@/shared/ui/custom-input/CustomInput";
@@ -15,17 +17,20 @@ import { ArticleRestaurantSelector } from "../ArticleRestaurantSelector/ArticleR
 import { SingleImageUploader } from "@/shared/ui/single-image-uploader/SingleImageUploader";
 import { articleTypeOptions } from "../../models/article.options";
 import { Button } from "@/shared/ui/buttons/button/Button";
+import { ButtonLink } from "@/shared/ui/buttons/button/ButtonLink";
 
 // Helpers 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { articleFormPublishSchema } from "../../models/article.validators";
+import { AppClientError } from "@/core/error/appClientError";
+import z from "zod";
 
 // Types
 import type { IRestaurantsListItem } from "@/modules/restaurants/models/restaurant.dto";
 import type { TTopicOption } from "../../models/article.types";
 import type { TContentEditorApi } from "@/widgets/content-editor/ui/ContentEditor";
 import type { TSingleImageUploaderItem, TSingleImageUploaderLocalItem } from "@/shared/ui/single-image-uploader/SingleImageUploader";
-import type { TArticleFormPublishSchema, TArticleCreatePayloadSchema } from "../../models/article.validators";
+import { TArticleFormPublishSchema, TArticleCreatePayloadSchema, articleFormDraftSchema, } from "../../models/article.validators";
 
 import styles from './AddArticleForm.module.scss';
 
@@ -39,7 +44,10 @@ export const AddArticleForm: React.FC<IAddArticleFormProps> = ({restaurants, top
     const [contentEditorApi, setContentEditorApi] = useState<TContentEditorApi | null>(null);
     const [imageError, setImageError] = useState<string>();
     const [editorErrors, setEditorErrors] = useState<string[]>([]);
-    const callSnacknar = useSnackbar((state) => state.callSnackbar);
+    const [isSavingDraft, setIsSavingDraft] = useState<boolean>(false);
+    const callSnackbar = useSnackbar((state) => state.callSnackbar);
+    const router = useRouter();
+    const { mutateAsync: createArticle, isPending, isSuccess, data: createdArticle } = useCreateArticle();
     const handleImageChange = (item: TSingleImageUploaderItem | null) => {
         if (!item) {
             setArticleImage(null);
@@ -56,17 +64,91 @@ export const AddArticleForm: React.FC<IAddArticleFormProps> = ({restaurants, top
         register,
         handleSubmit,
         formState: {errors, isSubmitting},
+        getValues,
+        setError, 
+        clearErrors,
+        reset,
     } = useForm({
         resolver: zodResolver(articleFormPublishSchema),
         defaultValues: {
             title: '',
             shortDescription: '',
-            type: '',
+            type: 'RESTAURANT_REVIEW',
             restaurants: [],
             topics: [],
         }
     });
-
+    const handleClearForm = async () => {
+        reset();
+        await contentEditorApi?.clear();
+        setArticleImage(null);
+        setEditorErrors([]);
+        setImageError('');
+    };
+    const handleSaveDraft = async () => {
+        setIsSavingDraft(true);
+        try {
+            clearErrors();
+            const data = getValues();
+            const validatedDraft = articleFormDraftSchema.safeParse(data);
+            if (!validatedDraft.success) {
+                const fieldErrors = z.flattenError(validatedDraft.error).fieldErrors;
+                for (const [field, messages] of Object.entries(fieldErrors)) {
+                    const messageString = messages && messages.length > 0 ? messages.join('. ') : '';
+                    if (!messageString) {
+                        continue;
+                    }
+                    setError(field as keyof typeof data, {
+                        type: 'manual',
+                        message: messageString,
+                    })
+                }
+                return;
+            }
+            const content = await contentEditorApi?.save().catch(() => callSnackbar({type: 'error', text: 'Ошибка сохранения данных редактора'}));
+            if (!content) {
+                return;
+            }
+            const formData = new FormData();
+            const payload: TArticleCreatePayloadSchema = {
+                ...validatedDraft.data,
+                status: 'DRAFT',
+                content,
+            };
+            formData.append('payload', JSON.stringify(payload));
+            if (articleImage) {
+                formData.append('mainImage', articleImage.file);
+            }
+            try {
+                const editorImageFiles = contentEditorApi?.getImageFiles(content);
+                editorImageFiles?.forEach((file, imageId) => {
+                    formData.append(`imageFiles.${imageId}`, file);
+                });
+            } catch {
+                callSnackbar({type: 'error', text: 'Ошибка при подготовке изображений к отправке'});
+                return;
+            }
+            await createArticle(formData)
+            .then((result) => {
+                const {id, status} = result;
+                if (status === 'DRAFT') {
+                    callSnackbar({type: 'success', text: 'Черновик успешно сохранён'});
+                    router.replace(`/admin/articles/${id}/edit`);
+                }
+            })
+            .catch((error) => {
+                let message: string;
+                    if (error instanceof AppClientError) {
+                        message = error.message;
+                    } else {
+                        message = 'Ошибка сохранения статьи';
+                    }
+                    callSnackbar({type: 'error', text: message});
+            });
+        } finally {
+            setIsSavingDraft(false);
+        }
+    };
     const onSubmit: SubmitHandler<TArticleFormPublishSchema> = async (data) => {
         const isArticleImageSet = articleImage;
         let hasErrors = false;
@@ -77,7 +159,7 @@ export const AddArticleForm: React.FC<IAddArticleFormProps> = ({restaurants, top
             hasErrors = true;
             setImageError('Максимальный размер изображения - 5мб');
         }
-        const content = await contentEditorApi?.save().catch(() => callSnacknar({type: 'error', text: 'Ошибка сохранения данных редактора'}));
+        const content = await contentEditorApi?.save().catch(() => callSnackbar({type: 'error', text: 'Ошибка сохранения данных редактора'}));
         if (content?.blocks.length === 0) {
             hasErrors = true;
             setEditorErrors(['Статья пустая']);
@@ -89,25 +171,59 @@ export const AddArticleForm: React.FC<IAddArticleFormProps> = ({restaurants, top
         const payload: TArticleCreatePayloadSchema = {
             ...data,
             status: 'PUBLISHED',
-            content: {...content},
+            content,
         };
+        formData.append('payload', JSON.stringify(payload));
+        if (articleImage) {
+            formData.append('mainImage', articleImage.file);
+        }
         try {
             const editorImageFiles = contentEditorApi?.getImageFiles(content);
-            formData.append('payload', JSON.stringify(payload));
-            if (articleImage) {
-                formData.append('mainImage', articleImage.file);
-            }
             editorImageFiles?.forEach((file, imageId) => {
-            formData.append(`imageFiles.${imageId}`, file);
-        });
+                formData.append(`imageFiles.${imageId}`, file);
+            });
         } catch {
-            callSnacknar({type: 'error', text: 'Ошибка при подготовке изображений к отправке'})
+            callSnackbar({type: 'error', text: 'Ошибка при подготовке изображений к отправке'});
+            return;
         }
-        for (const [key, value] of formData.entries()) {
-            console.log(key, value);
-        }
+        await createArticle(formData)
+        .then( async (result) => {
+            if (result.status === 'PUBLISHED') {
+                callSnackbar({text: 'Статья успешно опубликована', type: 'success'})
+                await handleClearForm();
+            }
+        })
+        .catch((error) => {
+            let message: string;
+                if (error instanceof AppClientError) {
+                    message = error.message;
+                } else {
+                    message = 'Ошибка публикации статьи';
+                }
+                callSnackbar({type: 'error', text: message});
+        });
     };
-
+    if (isSuccess && createdArticle.status === 'PUBLISHED') {
+        const { id, title, slug } = createdArticle;
+        return (
+            <div className={styles["add-article-form__success"]}>
+                <div className={styles["add-article-form__success-text"]}>
+                    Статья <span>{title}</span> успешно добавлена
+                </div>
+                <div className={styles["add-article-form__success-buttons"]}>
+                    <ButtonLink variant="green" href={`/articles/${slug}`}>
+                        Посмотреть статью
+                    </ButtonLink>
+                    <ButtonLink variant="red" href={`/admin/articles/${id}/edit`}>
+                        Редактировать
+                    </ButtonLink>
+                    <ButtonLink variant="green" href={`/admin/articles/new`}>
+                        Новая статья
+                    </ButtonLink>
+                </div>
+            </div>
+        )
+    }
     return (
         <form className={styles["add-article-form"]} onSubmit={handleSubmit(onSubmit)}>
             <div className={styles["add-article-form__inputs-wrapper"]}>
@@ -176,13 +292,26 @@ export const AddArticleForm: React.FC<IAddArticleFormProps> = ({restaurants, top
                         />
                     )}
                 />
-            </div>
-            <div className={styles["add-article-form__buttons-wrapper"]}>
-                <Button
-                    variant="green" 
-                    type="submit"
-                >Добавить статью</Button>
-                <Button variant="orange" type="button">Сохранить черновик</Button>
+                <div className={styles["add-article-form__buttons-wrapper"]}>
+                    <Button
+                        variant="green" 
+                        type="submit"
+                        disabled={isSubmitting || isPending || isSavingDraft}
+                    >Добавить статью</Button>
+                    <Button 
+                        className={styles["add-article-form__draft-btn"]}
+                        variant="orange" 
+                        type="button"
+                        disabled={isSubmitting || isPending || isSavingDraft}
+                        onClick={handleSaveDraft}
+                    >Сохранить черновик</Button>
+                    <Button 
+                        variant="red" 
+                        type="button"
+                        disabled={isSubmitting || isPending|| isSavingDraft}
+                        onClick={handleClearForm}
+                    >Очистить</Button>
+                </div>
             </div>
         </form>
     )

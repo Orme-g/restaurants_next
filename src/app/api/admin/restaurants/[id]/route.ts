@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { checkAdminAccess } from "@/modules/auth/services/auth.service";
+import { requireAdminApi } from "@/modules/admin/guards/requireAdminApi";
 import { updateRestaurant } from "@/modules/restaurants/services/restaurant.service";
 import { createApiError } from "@/core/error/createApiError";
 import { z } from "zod";
@@ -10,17 +10,9 @@ export const runtime = "nodejs";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const token = request.cookies.get('session')?.value;
-        const access = await checkAdminAccess(token);
-        if ( access.status !== 'allowed' ) {
-            const message = access.status === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
-            const status = access.status === 'unauthorized' ? 401 : 403;
-            const code = access.status === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
-            return createApiError({
-                code,
-                statusCode: status,
-                message,
-            })
+        const access = await requireAdminApi(request);
+        if (access.status !== 'allowed') {
+            return access;
         }
         const { id } = await params;
         const validatedRestaurantId = restaurantIdSchema.safeParse(id);

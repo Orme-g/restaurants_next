@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { ArticleTypes, ArticleStatus } from '@/generated/prisma';
+import { ArticleTypes } from '@/generated/prisma';
+import { editorContentSchema } from '@/shared/models/editor.validators';
 
-const articleFormBaseSchema = z.object({
+export const articleFormBaseSchema = z.object({
     title: z.string({error: 'Неверный формат данных'})
         .trim()
         .min(1, {error: 'Название не должно быть пустым'})
@@ -10,21 +11,21 @@ const articleFormBaseSchema = z.object({
         z.uuid({error: 'Некорректный формат ID'}),
         {error: 'Некорректный формат данных. Ожидается массив'},
     ).default([]),
+    type: z.enum(ArticleTypes, {error: 'Выберите тип статьи'}),
     restaurants: z.array(
         z.uuid({error: 'Некорректный формат ID'}),
         {error: 'Некорректный формат данных. Ожидается массив'},
     ).default([]),
 })
 
+export type TArticleFormBaseSchema = z.infer<typeof articleFormBaseSchema>;
+
 export const articlePayloadDraftSchema = articleFormBaseSchema.extend({
     shortDescription: z.string({error: 'Неверный формат данных'})
         .trim()
         .max(1000, {error: 'Максимум 1000 символов. Описание должно быть кратким'})
         .optional(),
-    content: z.record(z.string(), z.unknown())
-        .optional(),
-    type: z.enum(ArticleTypes)
-        .optional(),
+    content: editorContentSchema.optional(),
 });
 
 export type TArticlePayloadDraftSchema = z.infer<typeof articlePayloadDraftSchema>;
@@ -34,8 +35,7 @@ export const articlePayloadPublishSchema = articleFormBaseSchema.extend({
         .trim()
         .min(10, {error: 'Минимум 10 символов в описании'})
         .max(1000, {error: 'Максимум 1000 символов. Описание должно быть кратким'}),
-    content: z.record(z.string(), z.unknown()),
-    type: z.enum(ArticleTypes, {error: 'Выберите тип статьи'}),
+    content: editorContentSchema,
 }); 
 
 export type TArticlePayloadPublishSchema = z.infer<typeof articlePayloadPublishSchema>;
@@ -57,12 +57,6 @@ export const articleFormDraftSchema = articlePayloadDraftSchema.omit({
 
 export const articleFormPublishSchema = articlePayloadPublishSchema
     .omit({content: true})
-    .extend({
-        type: z.string()
-        .pipe(
-            z.enum(ArticleTypes, {error: 'Выберите тип статьи'}),
-        ),
-    });
 
 export type TArticleFormPublishSchema = z.infer<typeof articleFormPublishSchema>;
 
@@ -84,3 +78,31 @@ export const articleImagesFileSchema = imageFileSchema
     .max(10 * 1024 * 1024, {
         error: 'Изображения в статье — максимум 10 МБ',
     });
+
+export const articleIdSchema = z.uuid({error: 'Ошибка валидации идентификатора статьи'});
+
+const articleMainImageSchema = z.discriminatedUnion('kind', [
+    z.object({
+        kind: z.literal('local'),
+    }),
+    z.object({
+        kind: z.literal('remote'),
+        mediaId: z.uuid({
+            error: 'Некорректный ID обложки',
+        }),
+    }),
+]);
+
+export const articleUpdatePayloadSchema = z.discriminatedUnion('status', [
+    articlePayloadPublishSchema.extend({
+        status: z.literal('PUBLISHED'),
+        mainImage: articleMainImageSchema,
+    }),
+    articlePayloadDraftSchema.extend({
+        status: z.literal('DRAFT'),
+        mainImage: articleMainImageSchema.nullable(),
+    }),
+]);
+
+export type TArticleUpdatePayloadSchema =
+    z.infer<typeof articleUpdatePayloadSchema>;

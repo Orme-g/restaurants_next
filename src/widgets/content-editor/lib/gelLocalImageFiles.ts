@@ -1,8 +1,8 @@
-import type { OutputData } from "@editorjs/editorjs";
+import type { TEditorContent } from "@/shared/models/editor.validators";
 import type { LocalImage } from "./prepareLocalImage";
 import type { EditorImageData } from "../tools/gallery";
 
-export function getLocalImageFiles(data: OutputData, localImages: Map<string, LocalImage>): Map<string, File> {
+export function getLocalImageFiles(data: TEditorContent, localImages: Map<string, LocalImage>): Map<string, File> {
     const files = new Map<string, File>();
     const images: EditorImageData[] = [];
     for (const block of data.blocks) {

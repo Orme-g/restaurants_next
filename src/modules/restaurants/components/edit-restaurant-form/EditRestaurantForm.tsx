@@ -127,7 +127,7 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
         const formData = new FormData();
         const payload: TUpdateRestaurantPayloadSchema = {
             ...data, 
-            description: {...description},
+            description,
             mainImage: restaurantImage.kind === 'remote' ? { kind: 'remote', mediaId: restaurantImage.mediaId!, } : { kind: 'local' },
             gallery: galleryImages.map((image) => {
                 if (image.kind === 'remote') {
@@ -258,7 +258,12 @@ export const EditRestaurantForm: React.FC<IEditRestaurantFormProps> = ({data, cu
                         />
                     )}
                     />
-                    <ContentEditor label={"Полное описание*"} initialData={description} errors={editorErrors} onReady={setContentEditorApi} />
+                    <ContentEditor 
+                        label={"Полное описание*"} 
+                        initialData={description} 
+                        errors={editorErrors} 
+                        onReady={setContentEditorApi} 
+                    />
                     <Controller 
                     name="city"
                     control={control}

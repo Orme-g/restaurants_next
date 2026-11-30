@@ -1,3 +1,4 @@
+import { editorContentSchema } from "@/shared/models/editor.validators";
 import { z } from "zod";
 
 export const restaurantsSearchSchema = z.object({
@@ -96,7 +97,14 @@ export const restaurantPayloadSchema = z.object({
                 .max(200, {error: 'Слишком длинная ссылка на файл'})
         }),
     ).default([]),
-    description: z.record(z.string(), z.unknown()),
+    description: editorContentSchema.refine(
+            ({ blocks }) => blocks.every(
+            ({ type }) => type !== 'image' && type !== 'gallery',
+        ),
+        {
+            error: 'Поле не поддерживает добавление изображений',
+        },
+    ),
     gallery: z.array(
         z.discriminatedUnion('kind', [
             z.object({

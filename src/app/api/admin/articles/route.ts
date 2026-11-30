@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAdminAccess } from "@/modules/auth/services/auth.service";
+import { requireAdminApi } from "@/modules/admin/guards/requireAdminApi";
 import { createArticle, createArticleDraft } from "@/modules/articles/services/article.service";
 import { createApiError } from "@/core/error/createApiError";
-import { OutputData } from "@editorjs/editorjs";
 import { 
     articleCreatePayloadSchema,
     articleMainImageFileSchema,
@@ -10,23 +9,13 @@ import {
 } from "@/modules/articles/models/article.validators";
 import z from "zod";
 
-
-
 export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
     try {
-        const token = request.cookies.get('session')?.value;
-        const access = await checkAdminAccess(token);
+        const access = await requireAdminApi(request);
         if (access.status !== 'allowed') {
-            const message = access.status === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
-            const status = access.status === 'unauthorized' ? 401 : 403;
-            const code = access.status === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
-            return createApiError({
-                code,
-                statusCode: status,
-                message,
-            });
+            return access;
         }
         const formData = await request.formData();
         const payloadRaw = formData.get('payload');
@@ -61,8 +50,8 @@ export async function POST(request: NextRequest) {
             }
             mainImageBuffer = Buffer.from(await validatedMainImage.data.arrayBuffer());
         }
-        const content = validatedPayload.content as unknown as OutputData | undefined;
-        const contentImages = (content?.blocks || []).flatMap((block) => {
+        const content = validatedPayload.content ?? { blocks: [] };
+        const contentImages = content.blocks.flatMap((block) => {
             if (block.type === 'image') {
                 return [block.data];
             }
@@ -71,7 +60,17 @@ export async function POST(request: NextRequest) {
             }
             return [];
         });
-        const imageIds = new Set(contentImages?.map((image) => image.file.imageId));
+        const imageIds = new Set<string>();
+        for (const {file} of contentImages) {
+            if (file.kind !== 'local') {
+                return createApiError({
+                    code: 'VALIDATION_ERROR',
+                    statusCode: 400,
+                    message: 'Для новой статьи требуется загрузить новые изображения',
+                });
+            }
+            imageIds.add(file.imageId);
+        }
         const articleImages: {file: File, imageId: string}[] = [];
         for (const imageId of imageIds) {
             const validatedFile = articleImagesFileSchema.safeParse(
@@ -104,26 +103,37 @@ export async function POST(request: NextRequest) {
                     message: 'Отсутствует изображение для карточки статьи',
                 });
             }
-            if (!content || content.blocks.length === 0) {
+            if (content.blocks.length === 0) {
                 return createApiError({
                     code: 'VALIDATION_ERROR',
                     statusCode: 400,
                     message: 'Отсутствует контент статьи',
                 });
             }
-            const result = await createArticle({payload: validatedPayload, mainImage: mainImageBuffer, imageFiles, authorId: access.userId});
+            const result = await createArticle({payload: {...validatedPayload, content}, mainImage: mainImageBuffer, imageFiles, authorId: access.userId});
             return NextResponse.json(result, {
                 status: 201,
             });
         }
         if (validatedPayload.status === 'DRAFT') {
-            const result = await createArticleDraft({payload: validatedPayload, mainImage: mainImageBuffer, imageFiles, authorId: access.userId});
+            const result = await createArticleDraft({payload: {...validatedPayload, content}, mainImage: mainImageBuffer, imageFiles, authorId: access.userId});
+            return NextResponse.json(result, {
+                status: 201,
+            });
         }
     } catch (error) {
-
+        if (error instanceof SyntaxError) {
+            return createApiError({
+                code: 'INVALID_JSON',
+                statusCode: 400,
+                message: 'Некорректный JSON в данных статьи'
+            })
+        }
+        console.error('Create article error:', error);
+        return createApiError({
+            code: 'INTERNAL_ERROR',
+            statusCode: 500,
+            message: 'Не удалось сохранить статью'
+        })
     }
-};
-
-export async function PATCH() {
-
 };

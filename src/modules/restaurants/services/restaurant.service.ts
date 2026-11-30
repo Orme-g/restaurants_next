@@ -12,7 +12,7 @@ import slugify from "slugify";
 
 import type { ICreateRestaurantPayload, IRestaurantMenuItem, IUpdateRestaurantReadyData, IUpdateRestaurantRepositoryData, IRestaurantScheduleItem } from "../../../modules/restaurants/models/restaurant.types";
 import type { ICreateRestaurantDTO, IRestaurantsListItem, ICreateRestaurantResponseDTO, IUpdateRestaurantResponseDTO, IRestaurantSearchResultDTO } from "../../../modules/restaurants/models/restaurant.dto";
-import type { OutputData } from "@editorjs/editorjs";
+import type { TEditorContent } from "@/shared/models/editor.validators";
 
 // Создаём новый ресторан
 export async function createRestaurant(data: ICreateRestaurantDTO): Promise<ICreateRestaurantResponseDTO> {
@@ -224,7 +224,7 @@ export async function getRestaurantProfile(slug: string) {
     }
     return {
         ...restaurant,
-        description: restaurant.description ? restaurant.description as unknown as OutputData : null,
+        description: restaurant.description ? restaurant.description as unknown as TEditorContent : null,
         workingHours: Array.isArray(restaurant.workingHours) ? restaurant.workingHours as unknown as IRestaurantScheduleItem[] : [],
         menus: Array.isArray(restaurant.menus) ? restaurant.menus as unknown as IRestaurantMenuItem[] : [],
     };
@@ -244,7 +244,7 @@ export async function getRestaurantForEdit(id: string) {
         phone: restaurant.phone ?? '',
         latitude: restaurant.latitude ?? undefined,
         longitude: restaurant.longitude ?? undefined,
-        description: restaurant.description ? restaurant.description as unknown as OutputData : undefined,
+        description: restaurant.description ? restaurant.description as unknown as TEditorContent : undefined,
         workingHours: Array.isArray(restaurant.workingHours) ? restaurant.workingHours as unknown as IRestaurantScheduleItem[] : [],
         menus: Array.isArray(restaurant.menus) ? restaurant.menus as unknown as IRestaurantMenuItem[] : [],
         mainImage: {

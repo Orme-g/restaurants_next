@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createRestaurant, getAllRestaurantsList } from "@/modules/restaurants/services/restaurant.service";
-import { checkAdminAccess } from "@/modules/auth/services/auth.service";
+import { requireAdminApi } from "@/modules/admin/guards/requireAdminApi";
 import { createRestaurantPayloadSchema, restaurantMainImageFileSchema, restaurantGalleryImageFileSchema } from "@/modules/restaurants/models/restaurant.validators";
 import { createApiError } from "@/core/error/createApiError";
 import { z } from "zod";
@@ -9,17 +9,9 @@ export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
     try {
-        const token = request.cookies.get('session')?.value;
-        const access = await checkAdminAccess(token);
+        const access = await requireAdminApi(request);
         if (access.status !== 'allowed') {
-            const message = access.status === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
-            const status = access.status === 'unauthorized' ? 401 : 403;
-            const code = access.status === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
-            return createApiError({
-                code,
-                statusCode: status,
-                message,
-            })
+            return access;
         }
         const restaurantsList = await getAllRestaurantsList();
         return NextResponse.json(restaurantsList, {
@@ -40,17 +32,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
-        const token = request.cookies.get('session')?.value;
-        const access = await checkAdminAccess(token);
+        const access = await requireAdminApi(request);
         if (access.status !== 'allowed') {
-            const message = access.status === 'unauthorized' ? 'Требуется авторизация' : 'Недостаточно прав';
-            const status = access.status === 'unauthorized' ? 401 : 403;
-            const code = access.status === 'unauthorized' ? "UNAUTHORIZED" : "FORBIDDEN";
-            return createApiError({
-                code,
-                statusCode: status,
-                message,
-            })
+            return access;
         }
         const formData = await request.formData();
         const payloadRaw = formData.get('payload');

@@ -194,7 +194,7 @@ model Article {
   slug             String?             @unique
   shortDescription String              @default("") @map("short_description")
   content          Json                @default("{\"blocks\":[]}")
-  type             ArticleTypes?
+  type             ArticleTypes        @default(RESTAURANT_REVIEW)
   status           ArticleStatus       @default(DRAFT)
   authorId         String              @map("author_id") @db.Uuid
   author           User                @relation(fields: [authorId], references: [id], onDelete: Restrict)

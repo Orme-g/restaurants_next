@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { checkAdminAccess } from "@/modules/auth/services/auth.service";
+import { requireAdminApi } from "@/modules/admin/guards/requireAdminApi";
 import { createApiError } from "@/core/error/createApiError";
 import { reviewIdSchema, reviewModerationSchema } from "@/modules/reviews/models/review.validators";
 import { moderateReview } from "@/modules/reviews/services/reviews.services";
@@ -12,14 +12,9 @@ export const runtime = 'nodejs';
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ reviewId: string }> }) {
     try {
-        const token = request.cookies.get('session')?.value;
-        const access = await checkAdminAccess(token);
+        const access = await requireAdminApi(request);
         if (access.status !== 'allowed') {
-            return createApiError({
-                code: access.status === 'forbidden' ? 'FORBIDDEN' : 'UNAUTHORIZED',
-                statusCode: access.status === 'forbidden' ? 403 : 401,
-                message: access.status === 'forbidden' ? 'Недостаточно прав' : 'Требуется авторизация',
-            });
+            return access;
         }
         const { reviewId } = await params;
         const validatedReviewId = reviewIdSchema.safeParse(reviewId);

@@ -117,7 +117,7 @@ export const AddRestaurantForm: React.FC<IAddRestaurantFormProps> = ({cuisines})
         const formData = new FormData();
         const payload: TCreateRestaurantPayloadSchema = {
             ...data, 
-            description: {...description},
+            description,
             gallery: galleryImages.map((image) => {
                 return {
                     kind: 'local',
@@ -147,15 +147,20 @@ export const AddRestaurantForm: React.FC<IAddRestaurantFormProps> = ({cuisines})
         });
     };
     if (isSuccess && createdRestaurant) {
-        const {name, slug} = createdRestaurant;
+        const {id, name, slug} = createdRestaurant;
         return (
             <div className={styles["add-restaurant-form__success"]}>
-                <h2 className={styles["add-restaurant-form__title"]}>
-                    Ресторан <span>{name}</span> успешно добавлен
-                </h2>
-                <ButtonLink href={`/restaurants/${slug}`}>
-                    На страницу ресторана
-                </ButtonLink>
+                <div className={styles["add-restaurant-form__success-text"]}>
+                    Ресторан <span>{name}</span> успешно создан
+                </div>
+                <div className={styles["add-restaurant-form__success-buttons"]}>
+                    <ButtonLink variant="green" href={`/restaurants/${slug}`}>
+                        На страницу ресторана
+                    </ButtonLink>
+                    <ButtonLink variant="red" href={`/admin/restaurants/${id}/edit`}>
+                        Редактировать
+                    </ButtonLink>
+                </div>
             </div>
         )
     }

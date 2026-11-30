@@ -1,6 +1,6 @@
 import { Prisma } from "@/generated/prisma";
 
-import type { ICreateMediaAssetData } from "@/shared/types/media.types";
+import type { ICreateMediaAssetData } from "@/shared/models/media.types";
 
 export async function createMediaAsset(
     tx: Prisma.TransactionClient,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAdminAccess } from "@/modules/auth/services/auth.service";
+import { requireAdminApi } from "@/modules/admin/guards/requireAdminApi";
 import { getPendingReviews } from "@/modules/reviews/services/reviews.services";
 import { createApiError } from "@/core/error/createApiError";
 import { reviewCursorSchema } from "@/modules/reviews/models/review.validators";
@@ -8,14 +8,9 @@ export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
     try {
-        const token = request.cookies.get('session')?.value;
-        const access = await checkAdminAccess(token);
+        const access = await requireAdminApi(request);
         if (access.status !== 'allowed') {
-            return createApiError({
-                code: access.status === 'forbidden' ? 'FORBIDDEN' : 'UNAUTHORIZED',
-                statusCode: access.status === 'forbidden' ? 403 : 401,
-                message: access.status === 'forbidden' ? 'Недостаточно прав' : 'Требуется авторизация',
-            });
+            return access;
         }
         const rawCursor = request.nextUrl.searchParams.get('cursor');
         let cursor: unknown = undefined;

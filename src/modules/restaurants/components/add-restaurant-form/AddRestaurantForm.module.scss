@@ -15,4 +15,18 @@
     &__uploader-wrapper {
         max-width: 700px;
     }
+    &__success-text {
+        font-size: 1.5rem;
+        font-weight: 300;
+        margin-bottom: 20px;
+        span {
+            font-weight: 400;
+        }
+    }
+    &__success-buttons {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 }

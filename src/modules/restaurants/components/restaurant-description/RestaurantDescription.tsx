@@ -1,12 +1,12 @@
 import React from "react";
 
-import { OutputData } from '@editorjs/editorjs';
 import { editorJSRenderer } from '@/shared/lib/editorJsRenderer';
+import type { TEditorContent } from "@/shared/models/editor.validators";
 
 import styles from './RestaurantDescription.module.scss';
 
 interface IRestaurantDescriptionProps {
-    description: OutputData;
+    description: TEditorContent;
 }
 
 export const RestaurantDescription: React.FC<IRestaurantDescriptionProps> = ({description}) => {

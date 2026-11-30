@@ -3,11 +3,13 @@
 import React, { useEffect, useRef } from "react";
 
 import type EditorJS from "@editorjs/editorjs";
-import type { OutputData, ToolConstructable } from "@editorjs/editorjs";
+import type { ToolConstructable } from "@editorjs/editorjs";
+import type { TEditorContent } from "@/shared/models/editor.validators";
 
 // Helpers
 import { prepareLocalImage } from '../lib/prepareLocalImage';
 import { getLocalImageFiles } from "../lib/gelLocalImageFiles";
+import { editorContentSchema } from "@/shared/models/editor.validators";
 
 import styles from './ContentEditor.module.scss';
 import clsx from "clsx";
@@ -18,8 +20,8 @@ import type { LocalImage } from "../lib/prepareLocalImage";
 export type Tools = 'Header' | 'List' | 'Quote' | 'Image' | 'Gallery';
 
 export type TContentEditorApi = {
-    save: () => Promise<OutputData>;
-    getImageFiles: (data: OutputData) => Map<string, File>;
+    save: () => Promise<TEditorContent>;
+    getImageFiles: (data: TEditorContent) => Map<string, File>;
     clear: () => Promise<void>;
 }
 
@@ -27,7 +29,7 @@ interface IContentEditorProps {
     label?: string;
     errors?: string[];
     placeholder?: string;
-    initialData?: OutputData;
+    initialData?: TEditorContent;
     onReady?: (editorApi: TContentEditorApi | null) => void;
     tools?: Tools[];
 }
@@ -126,7 +128,10 @@ export const ContentEditor: React.FC<IContentEditorProps> = ({label, errors, pla
                 return;
             }
             onReady?.({
-                save: async () => editor.save(),
+                save: async () => {
+                    const data = await editor.save();
+                    return editorContentSchema.parse(data);
+                },
                 getImageFiles: (data) => getLocalImageFiles(data, localImages),
                 clear: async () => {
                     await editor.blocks.clear();
